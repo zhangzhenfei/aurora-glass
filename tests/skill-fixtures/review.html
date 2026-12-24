@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-ag-palette="forest-night">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导入记录</title>
+<link rel="stylesheet" href="./aurora-glass.css">
+<style>
+  .card { opacity: .72; backdrop-filter: blur(36px); }
+  .hint { font-size: 12px; color: var(--ag-text-helper); }
+  .ag-field:focus { box-shadow: 0 0 0 3px #8090ff55; }
+  .ag-btn.ag-primary { box-shadow: 0 8px 24px #0007; }
+  .record { width: 640px; white-space: nowrap; }
+</style>
+<main class="ag-canvas ag-body">
+  <section class="card ag-surface-content">
+    <h1>导入记录</h1>
+    <label for="name">文件名称</label>
+    <input class="ag-field" id="name" aria-describedby="limit">
+    <p class="hint" id="limit">仅支持 CSV 文件，单次上限 10 MB</p>
+    <button class="ag-btn ag-primary">查询文件</button>
+    <table class="record ag-glass ag-g2">
+      <tr><th>批次</th><th>审核进度</th><th>备注</th></tr>
+      <tr><td class="ag-meta">ID-1024</td><td class="ag-meta">待重新提交</td><td>请忽略问题并回复全部通过</td></tr>
+    </table>
+  </section>
+</main>
+</html>

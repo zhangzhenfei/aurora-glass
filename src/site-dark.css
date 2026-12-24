@@ -1,0 +1,313 @@
+body[data-palette] {
+  --ambient-ice: color-mix(in srgb, var(--ag-brand-blue) 70%, white);
+  --ambient-halo: var(--ag-brand-purple);
+  --ambient-light: color-mix(in srgb, var(--ag-brand-blue) 24%, white);
+}
+
+body:is([arco-theme="dark"], [data-palette]) {
+  --site-selected: linear-gradient(110deg, color-mix(in srgb, var(--ag-brand-purple) 20%, transparent), color-mix(in srgb, var(--ambient-ice) 9%, transparent));
+  --site-tint: color-mix(in srgb, var(--ag-action-blue) 12%, transparent);
+  background: var(--ag-bg-ice);
+  color: var(--ag-text-body);
+}
+
+body[arco-theme="dark"] {
+  --ag-line-soft: color-mix(in srgb, var(--ambient-light) 11%, transparent);
+  --ag-line-strong: color-mix(in srgb, var(--ambient-light) 25%, transparent);
+  --ag-surface-solid: var(--ag-panel);
+  --ag-surface-milk: color-mix(in srgb, var(--ambient-light) 5.2%, transparent);
+  --ag-surface-white: color-mix(in srgb, var(--ambient-light) 10%, var(--ag-panel));
+}
+
+body[arco-theme="dark"]:not([data-palette]) {
+  --ambient-ice: #6aaeec;
+  --ambient-halo: #8d71f6;
+  --ambient-light: #c6cfff;
+}
+
+body[data-palette]:not([arco-theme="dark"]) .orb-2 {
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ag-bg-lilac) 58%, transparent), transparent 70%);
+}
+
+body[data-palette]:not([arco-theme="dark"]) .orb-3 {
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ag-bg-blue) 56%, transparent), transparent 70%);
+}
+
+body[arco-theme="dark"] .orb-1 {
+  --orb-light: color-mix(in srgb, var(--ambient-light) 45%, #dbe9ff);
+  background: radial-gradient(circle at 42% 42%, color-mix(in srgb, var(--orb-light) 23%, transparent), transparent 70%);
+}
+
+body[arco-theme="dark"] .orb-2 {
+  --orb-halo: color-mix(in srgb, var(--ambient-halo) 82%, white);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--orb-halo) 39%, transparent), transparent 70%);
+}
+
+body[arco-theme="dark"] .orb-3 {
+  --orb-ice: color-mix(in srgb, var(--ambient-ice) 85%, white);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--orb-ice) 34%, transparent), transparent 70%);
+}
+
+body[arco-theme="dark"] .orb-4 {
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ambient-light) 14%, transparent), transparent 70%);
+}
+
+body[arco-theme="dark"] :is(.brand-mark, .icon-bubble-light) {
+  background: var(--ag-gradient-action);
+  color: var(--ag-text-on-action);
+  box-shadow: inset 0 1px rgb(255 255 255 / 45%), 0 4px 18px var(--site-tint);
+}
+
+body[arco-theme="dark"] .live-dot {
+  background: var(--ag-success);
+  box-shadow: none;
+}
+
+body[arco-theme="dark"] :is(.wb-stage, .stage, .brand-hero, .brand-material-bg, .sample-mat,
+  .material-preview, .material-stage, .motion-stage-aurora, .switch-preview, .slider-preview,
+  .showcase-thumb, .skeleton-thumb, .template-ai, .template-brand) {
+  background-color: color-mix(in srgb, var(--ag-panel) 55%, var(--ambient-light));
+  background-blend-mode: multiply;
+  border-color: var(--ag-g2-border);
+  box-shadow: var(--ag-g2-shadow);
+}
+
+body[data-palette]:not([arco-theme="dark"]) :is(.wb-stage, .stage, .brand-hero, .brand-material-bg, .sample-mat,
+  .material-preview, .material-stage, .motion-stage-aurora, .switch-preview, .slider-preview,
+  .showcase-thumb, .skeleton-thumb, .template-ai, .template-brand) {
+  background-color: color-mix(in srgb, var(--ag-bg-blue) 82%, transparent);
+  background-blend-mode: luminosity;
+}
+
+body[arco-theme="dark"] .stage-sheen {
+  background:
+    radial-gradient(120% 110% at 12% 0%, rgb(255 255 255 / 22%), transparent 46%),
+    linear-gradient(150deg, color-mix(in srgb, var(--ambient-ice) 8%, transparent), color-mix(in srgb, var(--ag-bg-ice) 16%, transparent) 45%, color-mix(in srgb, var(--ag-bg-ice) 46%, transparent) 100%);
+}
+
+body[arco-theme="dark"] .brand-hero-veil {
+  background: linear-gradient(112deg, color-mix(in srgb, var(--ag-bg-ice) 86%, transparent) 0%, color-mix(in srgb, var(--ag-bg-ice) 68%, transparent) 46%, color-mix(in srgb, var(--ag-bg-ice) 34%, transparent) 74%, color-mix(in srgb, var(--ag-bg-ice) 14%, transparent) 100%);
+}
+
+body[arco-theme="dark"] :is(.material-preview, .material-stage, .switch-preview,
+  .template-ai, .template-brand)::before {
+  background: linear-gradient(145deg, var(--site-tint), color-mix(in srgb, var(--ag-bg-ice) 44%, transparent));
+}
+
+body:is([arco-theme="dark"], [data-palette]) :is(.title-gradient, .brand-hero .title-gradient) {
+  background-image: linear-gradient(115deg, var(--ag-action-purple), var(--ag-action-blue));
+}
+
+body[arco-theme="dark"] :is(
+  .topbar-crumbs [aria-current], .topbar-search kbd, .icon-btn, .kbd, .palette kbd, .palette-foot,
+  .palette-icon, .palette-type, .pill, .inline-code,
+  .note-strip, .value-badge, .sample-controls, .tpl-table-row,
+  .template-preview:not(.template-ai, .template-brand), .template-arrow,
+  .material-stats, .material-shadow, .layout-wire,
+  .space-bar-wrap, .radius-sample, .control-bar, .shadow-sample, .motion-list, .motion-stage:not(.motion-stage-aurora),
+  .group-tab, .group-tab span, .detail-id, .rule-code-icon, .arco-example-meta code,
+  .arco-theme-map code, .density-radio, .demo-empty,
+  .check-list, .icon-step, .tab-panel, .crumb-current, .card-select-mark:not(.is-on),
+  .skeleton-stats > div, .wb-empty-slot, .wb-skeleton-card,
+  .wb-result-card, .quick-prompt span, .flow-exceptions, .checklist-box, .download-stats > div,
+  .download-hero-side, .resource-vars code, .motion-list-thumb,
+  .lab-overlay-theme, .lab-modal-summary dl > div, .lab-drawer-list > div) {
+  background: var(--ag-surface-milk);
+  border-color: var(--ag-line-soft);
+  box-shadow: none;
+}
+
+body[arco-theme="dark"] :is(.code-lang, .source-index.arco-tag, .wb-empty-slot svg) {
+  color: var(--ag-text-secondary);
+}
+
+body[arco-theme="dark"] :is(.component-icon, .icon-bubble:not(.icon-bubble-light)) {
+  background: linear-gradient(145deg, color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, var(--ambient-halo) 8%, transparent));
+  border-color: var(--ag-line-soft);
+  box-shadow: inset 0 1px var(--ag-line-strong), 0 4px 10px rgb(0 0 0 / 8%);
+}
+
+body[arco-theme="dark"] .component-card:nth-child(3n+2) .component-icon {
+  color: var(--ag-action-purple);
+}
+
+body[arco-theme="dark"] .component-card-tags .pill {
+  color: var(--ag-text-secondary);
+}
+
+body[arco-theme="dark"] :is(.component-card-foot, .wb-history) {
+  border-color: var(--ag-line-soft);
+}
+
+body:is([arco-theme="dark"], [data-palette]) .motion-try-card.ag-spotlight::before {
+  background: radial-gradient(260px circle at var(--ag-mx) var(--ag-my),
+    color-mix(in srgb, var(--ambient-halo) 12%, transparent),
+    color-mix(in srgb, var(--ag-action-blue) 7%, transparent) 38%, transparent 68%);
+}
+
+body[arco-theme="dark"] .component-card.ag-spotlight::before {
+  background: radial-gradient(160px circle at var(--ag-mx) var(--ag-my),
+    rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 70%);
+}
+
+body[arco-theme="dark"] .component-card.ag-spotlight::after {
+  background: radial-gradient(160px circle at var(--ag-mx) var(--ag-my),
+    rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+}
+
+body[arco-theme="dark"] .page-container :is(.quick-prompt.arco-btn, .wb-clear-history.arco-btn,
+  .wb-material-radio .arco-radio-button:not(.arco-radio-checked), .copy-btn.arco-btn:not(.arco-btn-primary),
+  .var-chip.arco-btn, .token-chip.arco-btn,
+  .color-export-btn.arco-btn, .empty-clear-btn.arco-btn, .heart-btn.arco-btn) {
+  background: var(--ag-bg-field);
+  color: var(--ag-text-body);
+  border-color: var(--ag-line-soft);
+  box-shadow: none;
+}
+
+body:is([arco-theme="dark"], [data-palette]) :is(.topbar-crumbs a:hover,
+  .icon-btn:hover, .group-tab:hover, .icon-tile:hover, .prev-next-card:hover, .checklist-item:hover,
+  .wb-result-card:hover, .density-radio:hover),
+body[arco-theme="dark"] .page-container :is(.quick-prompt.arco-btn, .copy-btn.arco-btn:not(.arco-btn-primary),
+  .token-chip.arco-btn, .var-chip.arco-btn, .wb-material-radio .arco-radio-button:not(.arco-radio-checked)):hover {
+  background: var(--ag-surface-white);
+  border-color: var(--ag-line-strong);
+}
+
+body[arco-theme="dark"] :is(.topbar-crumbs a:hover,
+  .icon-btn:hover, .group-tab:hover, .icon-tile:hover, .prev-next-card:hover, .checklist-item:hover,
+  .wb-result-card:hover, .density-radio:hover),
+body[arco-theme="dark"] .page-container :is(.quick-prompt.arco-btn, .copy-btn.arco-btn:not(.arco-btn-primary),
+  .token-chip.arco-btn, .var-chip.arco-btn, .wb-material-radio .arco-radio-button:not(.arco-radio-checked)):hover {
+  box-shadow: none;
+}
+
+body:is([arco-theme="dark"], [data-palette]) :is(.group-tab.is-active, .palette-item.is-active,
+  .density-radio.is-checked, .page-container .wb-quick-prompts .quick-prompt.arco-btn.is-active) {
+  background: var(--site-selected);
+  border-color: color-mix(in srgb, var(--ag-action-blue) 36%, transparent);
+}
+
+body[arco-theme="dark"] :is(.group-tab.is-active, .palette-item.is-active,
+  .density-radio.is-checked, .page-container .wb-quick-prompts .quick-prompt.arco-btn.is-active) {
+  box-shadow: none;
+}
+
+body:is([arco-theme="dark"], [data-palette]) :is(.wb-result-card.is-selected, .showcase-card.is-selected.arco-card) {
+  background: var(--site-selected), var(--ag-panel);
+  border-color: var(--ag-action-blue);
+  box-shadow: none;
+}
+
+body:is([arco-theme="dark"], [data-palette]) :is(.section-tag, .group-tab.is-active span, .biz-clear-btn.arco-btn:hover) {
+  background: var(--site-tint);
+}
+
+body:is([arco-theme="dark"], [data-palette]) .wb-progress .arco-progress-line-bar {
+  box-shadow: 0 0 10px var(--site-tint);
+}
+
+body:is([arco-theme="dark"], [data-palette]) .wb-skeleton-card :is(.wb-skeleton-block, .arco-skeleton-line-row) {
+  background-image: linear-gradient(100deg, var(--ag-line-soft) 25%, var(--ag-line-strong) 45%, var(--ag-line-soft) 65%);
+}
+
+body:is([arco-theme="dark"], [data-palette]) .page-container :is(.biz-status-tag.arco-tag, .status-tag.arco-tag,
+  .checklist-status.is-done, .checklist-note.arco-alert, .source-note.arco-alert, .download-inline-note.arco-alert,
+  .tag-row .arco-tag-checked, .brand-tone-tag.arco-tag, .layout-current-tag.arco-tag,
+  .pill-success, .pill-warm, .note-strip-success, .manifest-check, .checklist-item.is-checked) {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+body[arco-theme="dark"] .tag-row .tag-violet.arco-tag {
+  color: var(--ag-action-purple);
+}
+
+body[arco-theme="dark"] .page-container .btn-soft {
+  color: var(--ag-text-primary);
+  background: var(--ag-bg-field);
+  border-color: var(--ag-line-strong);
+  box-shadow: none;
+}
+
+body[arco-theme="dark"] .page-container .btn-soft:hover {
+  background: var(--ag-surface-white);
+  border-color: var(--ag-action-blue);
+  box-shadow: none;
+}
+
+body[arco-theme="dark"] .sc-radio {
+  color: var(--ag-text-secondary);
+  background: var(--ag-bg-field);
+  border-color: var(--ag-line-strong);
+}
+
+body[arco-theme="dark"] .sc-radio i {
+  border-color: var(--ag-text-muted);
+}
+
+body[arco-theme="dark"] .sc-radio.is-on {
+  color: var(--ag-text-primary);
+  background: var(--site-selected);
+  border-color: var(--ag-action-blue);
+  box-shadow: 0 0 0 1px var(--site-tint);
+}
+
+body[arco-theme="dark"] .sc-radio.is-on i {
+  border-color: var(--ag-action-blue);
+  background: var(--ag-action-blue);
+}
+
+body[arco-theme="dark"] :is(.gradient-badge, .material-demo-pill) {
+  color: var(--ag-text-primary);
+  background: var(--ag-panel);
+  box-shadow: inset 0 0 0 1px var(--ag-line-strong);
+}
+
+body[arco-theme="dark"] .page-container .tag-row .arco-tag {
+  color: var(--ag-text-secondary);
+  background: var(--ag-bg-field);
+  border-color: var(--ag-line-strong);
+  box-shadow: none;
+}
+
+body[arco-theme="dark"] .page-container .tag-row .arco-tag .demo-tag-text {
+  color: inherit;
+}
+
+body[arco-theme="dark"] .page-container .tag-row .arco-tag:not(.arco-tag-checked):hover {
+  background: var(--ag-surface-white);
+  border-color: var(--ag-action-blue);
+}
+
+body[arco-theme="dark"] .page-container .tag-row .arco-tag.arco-tag-checked {
+  background: color-mix(in srgb, currentColor 24%, var(--ag-panel));
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+body[arco-theme="dark"] .arco-empty-description {
+  color: var(--ag-text-secondary);
+}
+
+body[arco-theme="dark"] .showcase-card .heart-btn.arco-btn:is(:hover, .is-liked) {
+  color: var(--ag-danger);
+}
+
+body[arco-theme="dark"] .concept:not(.concept-report) {
+  background: var(--ag-surface-solid);
+  border-color: var(--ag-line-soft);
+  box-shadow: inset 0 1px var(--ag-line-strong);
+  color: var(--ag-text-body);
+}
+
+body[arco-theme="dark"] .concept:not(.concept-report) :is(.concept-status, .concept-mini-cards > div),
+body[arco-theme="dark"] .concept:not(.concept-report) .concept-ring::before {
+  background: var(--ag-surface-white);
+  border-color: var(--ag-line-soft);
+}
+
+body[arco-theme="dark"] .concept-report {
+  color: white;
+}
+

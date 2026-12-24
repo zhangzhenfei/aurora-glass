@@ -1,0 +1,57 @@
+html[data-ag-palette] {
+  --ink: var(--ag-text-primary);
+  --muted: var(--ag-text-muted);
+  --blue: var(--ag-action-blue);
+  --line: var(--ag-border-soft);
+  --green: var(--ag-success);
+  --body: var(--ag-bg-ice);
+  --shadow: var(--ag-g2-shadow);
+  color-scheme: light;
+  background: var(--ag-bg-ice);
+}
+html[data-ag-palette="aurora-dark"] { color-scheme: dark; }
+html[data-ag-palette] body { color: var(--ag-text-body); background: var(--ag-gradient-canvas); }
+html[data-ag-palette] .panorama { background: var(--ag-bg-blue); }
+html[data-ag-palette] .panorama:before { background: linear-gradient(90deg, var(--ag-bg-ice), color-mix(in srgb, var(--ag-bg-blue) 45%, transparent) 58%, transparent 82%), linear-gradient(180deg, color-mix(in srgb, var(--ag-bg-blue) 62%, transparent), transparent 72%); }
+html[data-ag-palette] .panorama:after { background: linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--ag-bg-ice) 55%, transparent) 64%, var(--ag-bg-ice) 92%); }
+html[data-ag-palette="aurora-dark"] .panorama img { filter: saturate(.72) brightness(.56) contrast(1.06); }
+html[data-ag-palette] .mast { background: color-mix(in srgb, var(--ag-panel) 68%, transparent); border-bottom-color: var(--ag-g2-border); backdrop-filter: blur(var(--ag-g2-blur)) saturate(var(--ag-glass-saturation)); }
+html[data-ag-palette] :is(.wordmark b, .tk-top h1) { color: var(--ag-text-primary); }
+html[data-ag-palette] :is(nav button, .assistant-shortcut, .tool, .tk-views button, .tk-filters button, .tk-time, .tk-project, .tk-owner, .tk-state) { color: var(--ag-text-secondary); }
+html[data-ag-palette] :is(nav button:hover, nav button[aria-current], .assistant-shortcut:hover, .tool:hover, .tk-views button:hover, .tk-views [aria-pressed="true"], .tk-filters button:hover, .tk-filters button[aria-pressed="true"]) { color: var(--ag-action-blue); }
+html[data-ag-palette] .tool:hover { background: var(--ag-bg-hover); }
+html[data-ag-palette] .bell i { background: var(--ag-danger); box-shadow: 0 0 0 1px var(--ag-bg-ice); }
+html[data-ag-palette] .profile img { border-color: var(--ag-g2-border); box-shadow: var(--ag-shadow-1); }
+html[data-ag-palette] .pop { background: var(--ag-g3-fill); border-color: var(--ag-g3-border); box-shadow: var(--ag-g3-shadow); backdrop-filter: blur(var(--ag-g3-blur)) saturate(var(--ag-glass-saturation)); }
+html[data-ag-palette] :is(.pop button:hover, .pop .selected) { background: color-mix(in srgb, var(--ag-action-blue) 12%, var(--ag-panel)); }
+html[data-ag-palette] .endline { color: var(--ag-text-muted); }
+html[data-ag-palette] .tk-filters .tk-hot { color: var(--ag-danger); }
+html[data-ag-palette] .tk-owner svg { color: var(--ag-text-muted); }
+html[data-ag-palette] .link:hover { color: color-mix(in srgb, var(--ag-action-blue) 82%, var(--ag-text-primary)); }
+html[data-ag-palette] :is(.mast, .tk-main) :is(button, input, select, textarea, [tabindex]):focus-visible { outline-color: color-mix(in srgb, var(--ag-focus) 68%, transparent); }
+html[data-ag-palette] .tk-views { background: color-mix(in srgb, var(--ag-bg-field) 72%, transparent); border-color: var(--ag-g2-border); }
+html[data-ag-palette] .tk-views [aria-pressed="true"] { background: var(--ag-g3-fill); box-shadow: var(--ag-g3-shadow); }
+html[data-ag-palette] .tk-sheet { background: var(--ag-g2-fill); border-color: var(--ag-g2-border); box-shadow: var(--ag-g2-shadow); }
+html[data-ag-palette] .tk-search { background: color-mix(in srgb, var(--ag-bg-field) 72%, transparent); border-color: var(--ag-border-soft); }
+html[data-ag-palette] .tk-search:focus-within { border-color: var(--ag-action-blue); background: var(--ag-panel); }
+html[data-ag-palette] .tk-labels { background: color-mix(in srgb, var(--ag-bg-field) 58%, transparent); }
+html[data-ag-palette] .tk-empty svg { color: var(--ag-text-disabled); }
+html[data-ag-palette] .tk-job { color: var(--ag-text-body); }
+html[data-ag-palette] .tk-list .tk-job { border-top-color: var(--ag-border-soft); }
+html[data-ag-palette] .tk-list .tk-job:hover { background: color-mix(in srgb, var(--ag-action-blue) 7%, transparent); }
+html[data-ag-palette] .tk-mark { color: var(--ag-info); background: color-mix(in srgb, var(--ag-info) 12%, var(--ag-panel)); }
+html[data-ag-palette] .tk-coral { color: var(--ag-danger); background: color-mix(in srgb, var(--ag-danger) 13%, var(--ag-panel)); }
+html[data-ag-palette] .tk-amber { color: var(--ag-warning); background: color-mix(in srgb, var(--ag-warning) 14%, var(--ag-panel)); }
+html[data-ag-palette] .tk-teal { color: var(--ag-success); background: color-mix(in srgb, var(--ag-success) 14%, var(--ag-panel)); }
+html[data-ag-palette] .tk-violet { color: var(--ag-action-purple); background: color-mix(in srgb, var(--ag-action-purple) 14%, var(--ag-panel)); }
+html[data-ag-palette] .tk-state { color: var(--ag-text-secondary); }
+html[data-ag-palette] .tk-state.tk-urgent { color: var(--ag-danger); }
+html[data-ag-palette] .tk-state.tk-doing { color: var(--ag-info); }
+html[data-ag-palette] .tk-state.tk-done { color: var(--ag-success); }
+html[data-ag-palette] .tk-board { background: color-mix(in srgb, var(--ag-bg-blue) 42%, transparent); }
+html[data-ag-palette] .tk-board .tk-job { background: var(--ag-g2-fill); border-color: var(--ag-g2-border); box-shadow: var(--ag-g2-shadow); }
+html[data-ag-palette] .tk-board .tk-job:hover { border-color: color-mix(in srgb, var(--ag-action-blue) 48%, var(--ag-border-soft)); box-shadow: var(--ag-shadow-2); }
+@media (max-width: 720px) {
+  html[data-ag-palette] .mast { backdrop-filter: none; }
+  html[data-ag-palette] .mast nav { background: color-mix(in srgb, var(--ag-panel) 88%, transparent); border-top-color: var(--ag-g2-border); box-shadow: 0 -3px 16px color-mix(in srgb, var(--ag-text-primary) 8%, transparent); }
+}

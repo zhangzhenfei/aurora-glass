@@ -1,0 +1,2034 @@
+{
+  "name": "Aurora Glass",
+  "version": "2.2.0",
+  "integration": {
+    "cssFile": "aurora-glass.css",
+    "tokensFile": "aurora-tokens.css",
+    "manifestFile": "aurora-manifest.json",
+    "exampleFiles": {
+      "html": "index-aurora.html",
+      "vue": "EmailForm.vue",
+      "react": "EmailForm.jsx",
+      "css": "project-theme.css"
+    },
+    "paletteAttribute": "data-ag-palette",
+    "examples": {
+      "html": "<!doctype html>\n<html lang=\"zh-CN\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Aurora Glass · 工作邮箱</title>\n<link rel=\"stylesheet\" href=\"./aurora-glass.css\">\n<body style=\"margin:0\">\n<section class=\"ag-canvas\" data-ag-palette=\"forest-dark\" style=\"padding:var(--ag-space-24)\">\n  <form class=\"ag-glass ag-g2 ag-form-row\" style=\"padding:var(--ag-space-16)\">\n    <label class=\"ag-label\">工作邮箱\n      <input class=\"ag-field\" type=\"email\" name=\"email\">\n    </label>\n    <button class=\"ag-btn ag-primary\" type=\"reset\">重置</button>\n  </form>\n</section>\n</body>\n</html>",
+      "vue": "<script setup>\nimport './aurora-glass.css'\ndefineProps({ palette: { type: String, default: 'forest-dark' } })\n</script>\n\n<template>\n  <section class=\"ag-canvas\" :data-ag-palette=\"palette\" style=\"padding:var(--ag-space-24)\">\n    <form class=\"ag-glass ag-g2 ag-form-row\" style=\"padding:var(--ag-space-16)\">\n      <label class=\"ag-label\">工作邮箱\n        <input class=\"ag-field\" type=\"email\" name=\"email\">\n      </label>\n      <button class=\"ag-btn ag-primary\" type=\"reset\">重置</button>\n    </form>\n  </section>\n</template>",
+      "react": "import React from 'react'\nimport './aurora-glass.css'\n\nexport default function EmailForm({ palette = 'forest-dark' }) {\n  return (\n    <section className=\"ag-canvas\" data-ag-palette={palette} style={{ padding: 'var(--ag-space-24)' }}>\n      <form className=\"ag-glass ag-g2 ag-form-row\" style={{ padding: 'var(--ag-space-16)' }}>\n        <label className=\"ag-label\">工作邮箱\n          <input className=\"ag-field\" type=\"email\" name=\"email\" />\n        </label>\n        <button className=\"ag-btn ag-primary\" type=\"reset\">重置</button>\n      </form>\n    </section>\n  )\n}",
+      "css": "@import \"./aurora-tokens.css\";\n\n[data-ag-palette] .project-card {\n  color: var(--ag-text-body);\n  background: var(--ag-panel);\n  border-color: var(--ag-g2-border);\n  border-radius: var(--ag-g2-radius);\n  box-shadow: var(--ag-g2-shadow);\n}\n@supports (backdrop-filter: blur(1px)) {\n  @media not (prefers-reduced-transparency: reduce) {\n    [data-ag-palette] .project-card {\n      background: var(--ag-g2-fill);\n      backdrop-filter: blur(var(--ag-g2-blur)) saturate(var(--ag-glass-saturation));\n    }\n  }\n}\n[data-ag-palette] .project-primary:enabled {\n  color: var(--ag-button-text);\n  background: var(--ag-button-bg) border-box;\n  border-color: transparent;\n  box-shadow: var(--ag-shadow-action);\n}"
+    }
+  },
+  "instructions": [
+    "沿用项目已有的 Web 框架、样式库和交互。没有指定框架时可用原生 HTML。按 integration 选择接入方式，自定义正文默认 14/22px。仅在项目已使用或明确指定 Arco Design Vue 时应用 arco 规则。",
+    "使用原生元素时引入 aurora-glass.css（cssText），按需添加 ag-* 类。integration.examples 提供 HTML、Vue、React 示例，其他框架使用等价的 DOM 属性。",
+    "已有组件库优先单独使用 aurora-tokens.css，通过库的主题 API、CSS 变量或局部选择器映射 --ag-*。保留组件的排版、尺寸、校验、键盘和焦点行为。integration.examples.css 中的选择器请替换为实际项目的类名。",
+    "在 html 或局部容器设置 data-ag-palette 为 palettes 中的 id，明暗自动匹配。弹层若挂载在容器外，给挂载点同步配色。使用 JSON 时依次合并 tokens、深色时的 darkTokens 和所选配色的 overrides。",
+    "按 textRoles 选择角色，typography 查 typeScale，color 查当前配色的同名变量，weight 为字重。说明、限制、帮助和纠错都用正文，次要内容优先降色。",
+    "对照 typographyPolicy 验收小字和交互状态。从 integration.manifestFile 查询同版本的 CSS 和示例。单一固定配色可只加载清单中的对应 CSS，切换配色使用通用入口。",
+    "仅非关键时间、编号、版本和徽标计数用 12px。13px 只用于明确指定的紧凑场景。空间不足时先精简、换行、减列或增高，禁止缩字。验收时逐项报告低于 14px 的自定义文字及理由。",
+    "短内容使用 ag-surface-content，长文、表格与代码使用 ag-solid 实底。标题、正文、元数据可用 ag-title、ag-body、ag-meta。仅使用主题语义变量，禁止自配正文颜色、透明度、模糊或重复玻璃。",
+    "从 guide.modes 选择模式，查找 guide.flows 中 mode 相同的任务流程。结合用户要求，写明所选场景、页面区域和状态。",
+    "优先沿用项目栅格和断点。项目没有布局规范时，按视口宽度选取 guide.layout 中 min 不超过该宽度的最大一档，margin 是外壳留白，gap 是建议栏距。",
+    "项目的接口、权限和内容约束优先。提示词上限、生成数量、可删除状态、重试策略等示例值仅供演示。缺少依据时保留待确认项，不编造接口能力。",
+    "按 id 查 components。先看 use 和 avoid，再处理 states 与 keyboard。example 是通用 HTML 结构；使用 Vue 3 + Arco Design Vue 时，查 arco.components[id] 获取 template、script、notes 与 themeVars，并保留 Arco 原生事件和校验。",
+    "可选 Arco Vue 适配按顺序加载 @arco-design/web-vue/dist/arco.css、cssText 与 aurora-arco.css。沿用 guide.arco.rules 的主题属性，切换保留组件和表单状态。",
+    "tokens 的键与 CSS 自定义属性 --ag-<键> 对应。自定义布局用 space-4/8/16/24，32/48 只用于页面外部留白。控件高度跟随项目原有组件。",
+    "typeScale 的三列依次为字号 px、行高 px 和字重。display 48px 与 data 32px 仅用于展示。明暗模式分别检查玻璃合成后的最低对比度，正文目标 7:1，说明 5.5:1，元数据 4.5:1。",
+    "按 guide.motion 选择动效。CSS 包含入场和按压类，指针位置追踪由宿主按交互规则实现。",
+    "对照 guide.rules 和 guide.checklist 验收。报告实测屏宽、操作与未测项。新增例外请标明理由，不擅自改变基础变量。"
+  ],
+  "typographyPolicy": {
+    "minimumBodyPx": 14,
+    "allowedSmallRoles": {
+      "metadata": "非关键时间、编号或版本",
+      "count": "不影响操作决策的徽标计数"
+    },
+    "compact": "13px 仅在明确指定紧凑模式时使用，字段、纠错、常规操作和决定任务下一步的状态仍用正文。",
+    "examples": [
+      {
+        "avoid": "上传限制用 12px 灰字",
+        "use": "fieldHelp",
+        "reason": "限制会决定用户能否上传，窄屏允许换行。"
+      },
+      {
+        "avoid": "表格把待审核和任务编号都当成元数据",
+        "use": "tableCell",
+        "reason": "状态使用 14px 并保留文字，编号可以使用 metadata。"
+      },
+      {
+        "avoid": "将删除按钮缩小到 12px 或裁去一半",
+        "use": "action",
+        "reason": "优先给操作列留足宽度，横向滚动时保持操作可达。"
+      },
+      {
+        "avoid": "在玻璃上再次降低整段文字透明度",
+        "use": "description",
+        "reason": "次要文字使用语义颜色，长文和表格使用实底。"
+      }
+    ]
+  },
+  "textRoles": {
+    "pageTitle": {
+      "label": "页面标题",
+      "typography": "heading",
+      "color": "text-primary",
+      "weight": 500
+    },
+    "sectionTitle": {
+      "label": "区块标题",
+      "typography": "section",
+      "color": "text-primary",
+      "weight": 500
+    },
+    "cardTitle": {
+      "label": "卡片标题",
+      "typography": "subheading",
+      "color": "text-primary",
+      "weight": 500
+    },
+    "body": {
+      "label": "正文",
+      "typography": "body",
+      "color": "text-body",
+      "weight": 400
+    },
+    "taskTitle": {
+      "label": "重要任务标题",
+      "typography": "body",
+      "color": "text-body",
+      "weight": 500
+    },
+    "disabled": {
+      "label": "禁用内容",
+      "typography": "body",
+      "color": "text-disabled",
+      "weight": 400
+    },
+    "description": {
+      "label": "内容描述",
+      "typography": "body",
+      "color": "text-secondary",
+      "weight": 400
+    },
+    "fieldLabel": {
+      "label": "表单标签",
+      "typography": "body",
+      "color": "text-body",
+      "weight": 400
+    },
+    "fieldHelp": {
+      "label": "表单帮助",
+      "typography": "body",
+      "color": "text-secondary",
+      "weight": 400
+    },
+    "error": {
+      "label": "错误提示",
+      "typography": "body",
+      "color": "danger",
+      "weight": 400
+    },
+    "parameterLabel": {
+      "label": "参数名称",
+      "typography": "body",
+      "color": "text-secondary",
+      "weight": 400
+    },
+    "parameterValue": {
+      "label": "参数数值",
+      "typography": "body",
+      "color": "text-primary",
+      "weight": 500
+    },
+    "tableCell": {
+      "label": "表格内容",
+      "typography": "body",
+      "color": "text-body",
+      "weight": 400
+    },
+    "action": {
+      "label": "常规操作",
+      "typography": "body",
+      "color": "text-body",
+      "weight": 400
+    },
+    "metadata": {
+      "label": "非关键时间、编号和版本",
+      "typography": "small",
+      "color": "text-muted",
+      "weight": 400
+    },
+    "count": {
+      "label": "徽标计数",
+      "typography": "small",
+      "color": "text-muted",
+      "weight": 400
+    }
+  },
+  "guide": {
+    "version": "2.2.0",
+    "scope": "跨框架 Web 设计系统，支持原生 HTML、Vue、React 及其他渲染 DOM 的框架。保留目标项目的组件库与样式体系。",
+    "arco": {
+      "target": "@arco-design/web-vue 2.59",
+      "nativeAttribute": "data-theme=\"native\"",
+      "auroraAttribute": "data-theme=\"aurora\"",
+      "darkAttribute": "arco-theme=\"dark\"",
+      "cssFile": "aurora-arco.css",
+      "rules": [
+        "仅适用于使用 Arco Design Vue 的项目。优先使用组件内置功能、默认控件与事件，仅补充缺失的业务行为与无障碍支持。",
+        "右上角配色菜单统一选择 Arco 原生或 Aurora 配色，明暗随配色，无独立明暗开关。html 的 data-theme 取 aurora 时启用玻璃，取 native 或移除时恢复 Arco。深色给 body 添加 arco-theme=\"dark\"，浅色移除该属性。",
+        "桌面侧栏使用 Menu 的 show-collapse-button 和 breakpoint=\"xl\"，保留右下角原生折叠图标。Layout.Sider 同步宽度，按路由控制 selectedKeys。小于 992px 使用抽屉，992–1199px 默认收起为 64px，可展开至 200px，1200px 起默认展开至 216px。",
+        "切换主题不得刷新页面、重新挂载组件或清空表单、筛选、排序、分页、勾选与焦点。传送至 body 的弹层也必须同步换肤。",
+        "两套主题共用组件尺寸、间距和文字排版。玻璃面板可用内阴影描边，输入控件聚焦只改原有边框颜色。深色主按钮各状态无投影，保留键盘焦点轮廓。切换前后核对控件组高度、窄屏换行和下方内容位置。",
+        "优先映射 Arco 的语义变量与状态选择器；不改变 DOM、键盘顺序、校验和异步反馈。减少透明度和减少动态偏好保留实底与静态反馈。",
+        "Arco 项目沿用其间距、栅格、控件尺寸与字体。组件内部使用原生 size、padding 与 gutter。",
+        "带文字的按钮把前置图标放入 #icon 插槽，间距跟随 Arco 尺寸。圆形进度的 size 使用 mini、small、medium 或 large，指定直径用数值型 width。",
+        "Aurora 只扩展颜色、玻璃材质、阴影、圆角、动效和 display/data 两种展示字阶。不要用展示字阶承载正文、表单、表格或按钮。"
+      ],
+      "buttonSizes": [
+        {
+          "name": "mini",
+          "height": 24,
+          "padding": 11,
+          "fontSize": 12
+        },
+        {
+          "name": "small",
+          "height": 28,
+          "padding": 15,
+          "fontSize": 14
+        },
+        {
+          "name": "medium",
+          "height": 32,
+          "padding": 15,
+          "fontSize": 14
+        },
+        {
+          "name": "large",
+          "height": 36,
+          "padding": 19,
+          "fontSize": 14
+        }
+      ],
+      "breakpoints": [
+        {
+          "id": "xs",
+          "min": 0,
+          "margin": 16,
+          "gap": 16,
+          "behavior": "手机。单列内容，卡片跨 24 栏，操作允许换行，宽表格在局部滚动。"
+        },
+        {
+          "id": "sm",
+          "min": 576,
+          "margin": 16,
+          "gap": 16,
+          "behavior": "大屏手机。保持单列主任务，成对的小指标可以并排。"
+        },
+        {
+          "id": "md",
+          "min": 768,
+          "margin": 24,
+          "gap": 16,
+          "behavior": "平板。抽屉导航，辅助内容可下移，表单最多两列。"
+        },
+        {
+          "id": "lg",
+          "min": 992,
+          "margin": 24,
+          "gap": 24,
+          "behavior": "小桌面。展开侧栏，参数区与预览区可以使用两列。"
+        },
+        {
+          "id": "xl",
+          "min": 1200,
+          "margin": 24,
+          "gap": 24,
+          "behavior": "桌面。主辅区约 7:5，卡片网格最多四栏。"
+        },
+        {
+          "id": "xxl",
+          "min": 1600,
+          "margin": 32,
+          "gap": 24,
+          "behavior": "宽屏。内容仍限制在 1280px 内并居中，只增加外部留白。"
+        }
+      ]
+    },
+    "principles": [
+      "先看任务。让标题、当前操作和结果依次可见，装饰只占用空白区。",
+      "全局背景以亮色为准。明暗共用四处径向色块和四个柔光光斑，位置和范围一致。暗色只调色相和亮度，不叠加光带或其他图形。配色只调整环境光、局部反射、文字和强调色。保留中性面板、背景纹理、描边和 G1–G4 的填充强度与模糊。切色后检查光纹在玻璃内外是否连续。",
+      "用文字解释状态。色彩、图标和动画只作辅助，错误给出具体修复方法。"
+    ],
+    "modes": [
+      {
+        "id": "brand",
+        "name": "品牌展示",
+        "rule": "官网与欢迎页。G1 外壳配一块 G2 内容，标题可定制为 48px display，外部留白用 32–48px。极光和折射集中在文字之外。"
+      },
+      {
+        "id": "studio",
+        "name": "AI 工作台",
+        "rule": "创作、配置、预览。G2 工作面板、G3 输入与 G4 确认，标题建议 24px，区块间距 24px。"
+      },
+      {
+        "id": "business",
+        "name": "业务系统",
+        "rule": "筛选、表格和审核。容器设 data-ag-mode=\"business\"，正文用实底和 14px 正文，表格沿用项目默认尺寸，表单与操作区间距 16px。"
+      }
+    ],
+    "materials": [
+      {
+        "id": "G1",
+        "name": "外层容器",
+        "fill": 44,
+        "border": 60,
+        "dark": {
+          "fill": 58,
+          "border": 12
+        },
+        "blur": 28,
+        "radius": 24,
+        "elevation": 3,
+        "use": "工作区外壳。只承载分区，深色图片上另加阅读底。",
+        "shadow": "0 8px 32px rgba(80,100,180,.12)"
+      },
+      {
+        "id": "G2",
+        "name": "内容面板",
+        "fill": 76,
+        "border": 50,
+        "dark": {
+          "fill": 87,
+          "border": 10
+        },
+        "blur": 20,
+        "radius": 16,
+        "elevation": 2,
+        "use": "生成区、设置卡片和短内容。重复列表共用一个面板。",
+        "shadow": "0 4px 16px rgba(80,100,180,.08)"
+      },
+      {
+        "id": "G3",
+        "name": "操作组件",
+        "fill": 88,
+        "border": 40,
+        "dark": {
+          "fill": 92,
+          "border": 14
+        },
+        "blur": 12,
+        "radius": 10,
+        "elevation": 1,
+        "use": "输入、选择和工具栏。嵌入面板时优先沿用填充，省去再次模糊。",
+        "shadow": "0 2px 8px rgba(80,100,180,.06)"
+      },
+      {
+        "id": "G4",
+        "name": "悬浮弹窗",
+        "fill": 94,
+        "border": 55,
+        "dark": {
+          "fill": 96,
+          "border": 16
+        },
+        "blur": 28,
+        "radius": 20,
+        "elevation": 4,
+        "use": "模态确认和浮层。遮罩隔开背景，长文改用不透明底。",
+        "shadow": "0 16px 48px rgba(80,100,180,.18)"
+      }
+    ],
+    "rules": [
+      "先选择一个场景，混合页面以主要任务为准。没有明确场景时用 studio，涉及密集数据时切到 business。",
+      "沿用项目已有框架和组件库。自有元素可用 ag-* 类，接入已有控件时优先映射 --ag-* 到库的主题变量，保留原组件的尺寸、交互、事件和无障碍行为。",
+      "沿用项目栅格、响应断点与间距。无既有规范时可参考 layout 的 24 栏布局。图标与短标签 4px，同组操作 8px，卡片内边距与相邻卡片 16px，桌面主区块 24px。32/48px 只用于页面外部留白。",
+      "沿用项目字体栈。卡片标题 16/24px、500 字重。自定义文字默认 14/22px，正文用 text-body，说明、限制和帮助用 text-secondary，错误用 danger。理解、选择、输入或纠错所需的文字均保留正文字号。",
+      "12/18px 仅用于非关键时间、编号、版本和徽标计数。13/21px 仅用于明确指定的紧凑场景。窄屏下说明文字自然换行，色板变量名、图标名等短标识保持完整单行，空间不足时减列，不缩字。数值与单位一起换行。",
+      "用 var(--ag-*) 引用语义变量。品牌主按钮用 gradient-action 覆盖到透明边框，无内描边。浅色保留柔影，深色所有主按钮在各状态下均无投影。选中时前景和背景成对切换，保留键盘焦点轮廓。",
+      "用 G1 承托外壳、G2 承托短内容、G3 承托控件、G4 承托浮层。深色读取材料的 dark 填充和描边，实际样式引用对应主题变量。禁止自配透明度、背景模糊和高光，禁止对含文字的容器设置整体 opacity。列表行与重复子卡不独立模糊。",
+      "表格、密集数据、长文与代码使用 Solid 实底（ag-solid），不叠玻璃。主要信息、任务和操作用 text-body，重要任务标题 14/22px、500 字重。仅次要说明用 text-secondary。正文不混入品牌色。",
+      "每个任务区最多一个高强调操作。跳转用链接，提交用按钮，危险操作标明对象与影响，默认聚焦取消。",
+      "输入框、多行文本和选择框聚焦时沿用组件原有边框宽度，只显示一条焦点边框，不叠加光圈、投影或内层描边。校验失败时用错误色替换焦点色。",
+      "单选、复选的未选边界使用 line，与所在表面至少达到 3:1。选中与半选保留点、勾或横线。深色下，单选、复选、开关、分段按钮、圆角标签页和当前页码的选中态不加外投影。选中卡片只用底色、单层边框和状态标记，键盘焦点单独可见。",
+      "表单保留可见标签。多项错误聚焦摘要，摘要链接到字段，原位说明使用同样文案。失败保留输入并允许重试。",
+      "重试写操作前先确认上次结果。遇到版本冲突保留本地草稿，提示用户对比最新内容，再选择保留或重新应用。",
+      "优先使用项目已有的线性图标，建议 16/20/24px，线宽 1.5–2px。装饰图标隐藏语义，独立按钮提供动作名称和焦点提示。",
+      "控件高度由项目组件库决定。通过增加命中区域满足触屏可用性。按下 100ms，悬停 180ms，抬升 200ms，弹层 260ms，减少动态时关闭非必要动画。",
+      "切换页面、分组和选项时，内容保持可见。移动选中背景时允许中途改变目标。聚焦立即显示目标，失焦不重播动画。",
+      "常规组件卡片悬停时仅轻抬 1px，边缘呈现局部中性高光，保持原有阴影。键盘聚焦只显示轮廓。倾斜仅用于品牌演示。磁吸只移动按钮内容，点击区域保持原位。表格和正文保持静止。",
+      "标题用 text-primary，长文、表格、代码用稳定阅读底，文字不叠光晕或阴影。示例、代码预览和浮层沿用当前配色，提示箭头与浮层同色。玻璃背景变化时检测合成后的最差对比度。低对比、减少透明度或不支持模糊时改用 bg-field 实底。",
+      "图表比较类别用柱图，连续趋势用折线，突出一条主序列。用单位、图例、标记形状和等价数据表传递含义。",
+      "操作文案用动词加对象，数字对齐并标明单位和时区。按钮长文允许折行，关键操作不省略，方向性图标随 RTL 镜像。"
+    ],
+    "motion": [
+      {
+        "id": "reveal",
+        "use": "新增内容首次出现或用户主动重播",
+        "vars": [
+          "motion-reveal",
+          "motion-stagger",
+          "motion-ease"
+        ],
+        "example": "<article class=\"ag-glass ag-g2 ag-reveal\" style=\"--ag-index:1\">第二张卡片</article>",
+        "limit": "从下方 12px 入场。索引从 0 开始，超过 4 按 4 计算。切换路由、分组或焦点时不触发，避免整页和子项叠加淡入。"
+      },
+      {
+        "id": "pointer",
+        "use": "卡片边缘高光、品牌倾斜样例与按钮内容跟随",
+        "vars": [
+          "motion-lift",
+          "motion-return",
+          "motion-spring"
+        ],
+        "limit": "仅支持悬停的精细指针启用跟随。常规卡片不倾斜，抬升最多 1px。卡面白光半径 160px，中心不透明度浅色 6%、暗色 4%。品牌样例倾角上限 3°，抬升上限 4px。移出平滑复位，稳定后停止逐帧更新。触屏和减少动态效果时关闭跟随。"
+      },
+      {
+        "id": "press",
+        "use": "主按钮按下和释放",
+        "vars": [
+          "motion-fast",
+          "motion-reveal",
+          "motion-spring"
+        ],
+        "example": "<button class=\"ag-btn ag-primary\" type=\"button\">预览方案</button>",
+        "limit": "及时响应输入。减少动态时禁用缩放与弹性位移，保留焦点和选中反馈。"
+      }
+    ],
+    "layout": [
+      {
+        "id": "xs",
+        "min": 0,
+        "columns": 24,
+        "margin": 16,
+        "gap": 16,
+        "behavior": "手机。单列内容，卡片跨 24 栏，操作允许换行，宽表格在局部滚动。"
+      },
+      {
+        "id": "sm",
+        "min": 576,
+        "columns": 24,
+        "margin": 16,
+        "gap": 16,
+        "behavior": "大屏手机。保持单列主任务，成对的小指标可以并排。"
+      },
+      {
+        "id": "md",
+        "min": 768,
+        "columns": 24,
+        "margin": 24,
+        "gap": 16,
+        "behavior": "平板。抽屉导航，辅助内容可下移，表单最多两列。"
+      },
+      {
+        "id": "lg",
+        "min": 992,
+        "columns": 24,
+        "margin": 24,
+        "gap": 24,
+        "behavior": "小桌面。展开侧栏，参数区与预览区可以使用两列。"
+      },
+      {
+        "id": "xl",
+        "min": 1200,
+        "columns": 24,
+        "margin": 24,
+        "gap": 24,
+        "behavior": "桌面。主辅区约 7:5，卡片网格最多四栏。"
+      },
+      {
+        "id": "xxl",
+        "min": 1600,
+        "columns": 24,
+        "margin": 32,
+        "gap": 24,
+        "behavior": "宽屏。内容仍限制在 1280px 内并居中，只增加外部留白。"
+      }
+    ],
+    "flows": [
+      {
+        "mode": "studio",
+        "name": "生成方案",
+        "components": [
+          "textarea",
+          "radio",
+          "slider",
+          "button",
+          "progress",
+          "alert",
+          "card"
+        ],
+        "steps": [
+          "输入目标与可选参数",
+          "检查必填与字数",
+          "生成中锁定重复提交，长任务允许取消",
+          "完成后标明 AI 来源，保留原文，提供预览和重新生成"
+        ],
+        "exceptions": [
+          "取消后返回可编辑状态",
+          "超时保留参数并提供重试",
+          "没有候选方案时给出调整条件的建议",
+          "写入或覆盖之前展示差异并由用户确认"
+        ]
+      },
+      {
+        "mode": "business",
+        "name": "检索与管理",
+        "components": [
+          "input",
+          "select",
+          "button",
+          "table",
+          "tag",
+          "pagination",
+          "dialog"
+        ],
+        "steps": [
+          "按条件查询",
+          "显示总数与排序",
+          "分页保留查询条件，修改条件返回第一页",
+          "行操作后刷新并保持焦点"
+        ],
+        "exceptions": [
+          "初次无数据时给创建入口",
+          "筛选无结果时给清除条件入口",
+          "加载失败显示重试，禁止伪装为空列表",
+          "无权限时说明范围和申请方式，不呈现受限数据"
+        ]
+      },
+      {
+        "mode": "brand",
+        "name": "欢迎与引导",
+        "components": [
+          "card",
+          "button"
+        ],
+        "steps": [
+          "一句标题概括价值",
+          "单一入口进入任务，跨页入口使用链接",
+          "用独立区域展示材质样例"
+        ],
+        "exceptions": [
+          "图片加载失败仍能读标题和访问主入口",
+          "减少动态时用静态图"
+        ]
+      }
+    ],
+    "checklist": [
+      "11 套配色核对同一任务、表格、表单和长文。实底正文目标 10:1 以上，各配色同角色相对基线偏差不超过 10%。在光斑、卡片和控件上复查正文 7:1、说明 5.5:1、元数据 4.5:1。",
+      "检查换肤前后的换行、区块位置、控件尺寸和弹层对比度。局部配色应覆盖相关弹层，保留输入、焦点和已选内容，作用域之外的组件外观保持不变。",
+      "场景与组件用途相符，颜色和尺寸能追溯到变量，生成内容标明来源。",
+      "逐一验证默认、悬停、键盘焦点、按下、选中、禁用和忙碌等适用状态。点击或 Tab 聚焦字段时仅有一条边框，错误态仍可辨认。深色主按钮无投影，Tab 聚焦时轮廓清晰。",
+      "普通文字至少 4.5:1，大字和传递信息的图形、必要控件边界至少 3:1。渐变和透明底检查最差位置。检查未选边界、半选标记和键盘焦点，确认深色选中控件无额外光圈。",
+      "Tab 顺序与阅读一致，焦点始终可见。模态框内循环，Esc 可取消，关闭后焦点回到触发点。",
+      "目标通常至少 24×24 CSS px，触屏优先 44px。拖动提供键盘和点击替代。",
+      "在 320、390、768、1440px 和 200% 缩放下检查长文、数字及定位控件。页面不横向滚动。",
+      "从加载、首次空白、无匹配、无权限、失败和取消都能回到下一步，重试不会丢失输入或重复执行。",
+      "检查减少动态、透明度降级、强制颜色和图像失败。用键盘和读屏确认标签、错误与异步通知。",
+      "按 textRoles 核对实际字号与行高。逐项列出低于 14px 的自定义文字、角色和理由。检查说明、帮助、错误和参数在窄屏下能完整阅读。",
+      "逐款配色核对实际示例、代码区和弹出的提示。检查长变量名、数值与单位的换行，检查玻璃合成后的最差位置。阅读目标为标题 10:1、正文 7:1、说明 5.5:1、元数据 4.5:1。"
+    ],
+    "sources": [
+      {
+        "name": "React Bits · Spotlight Card",
+        "url": "https://reactbits.dev/components/spotlight-card",
+        "lesson": "光斑跟随指针，给出位置反馈。"
+      },
+      {
+        "name": "React Bits · Tilted Card",
+        "url": "https://reactbits.dev/components/tilted-card",
+        "lesson": "用小幅透视和高光表现玻璃卡片的朝向。"
+      },
+      {
+        "name": "React Bits · Animated List",
+        "url": "https://reactbits.dev/components/animated-list",
+        "lesson": "列表按顺序入场，选中背景随选择连续移动。"
+      },
+      {
+        "name": "React Bits · Magnet",
+        "url": "https://reactbits.dev/animations/magnet",
+        "lesson": "按钮内容轻微跟随指针，离开后回弹。"
+      },
+      {
+        "name": "IBM Carbon · Button",
+        "url": "https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines",
+        "lesson": "给出适用与禁用场景、变体、文案、键盘及加载行为。"
+      },
+      {
+        "name": "Atlassian · Tokens",
+        "url": "https://atlassian.design/foundations/tokens/",
+        "lesson": "命名设计决策，让组件引用同一组语义变量。"
+      },
+      {
+        "name": "Microsoft Fluent 2 · Elevation",
+        "url": "https://fluent2.microsoft.design/elevation",
+        "lesson": "用光线和阴影表达表面距离及操作层级。"
+      },
+      {
+        "name": "GOV.UK · Error summary",
+        "url": "https://design-system.service.gov.uk/components/error-summary/",
+        "lesson": "多字段校验失败时聚焦摘要，错误链接到具体字段。"
+      },
+      {
+        "name": "W3C APG · Modal Dialog",
+        "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+        "lesson": "定义初始焦点、焦点循环、关闭与返回焦点。"
+      },
+      {
+        "name": "W3C · WCAG 2.2",
+        "url": "https://www.w3.org/TR/WCAG22/",
+        "lesson": "对照 1.4.3、1.4.11、2.4.11、2.5.8 检查对比度、焦点和目标尺寸。"
+      },
+      {
+        "name": "DTCG · Format 2025.10",
+        "url": "https://www.designtokens.org/tr/2025.10/format/",
+        "lesson": "借鉴类型与别名。完整包使用本项目的 CSS 字符串格式，基础变量另有 DTCG 子集。"
+      },
+      {
+        "name": "Arco Design Vue · Theme",
+        "url": "https://arco.design/vue/docs/theme",
+        "lesson": "通过 RGB 色阶与语义变量映射主题，保留组件 DOM、键盘行为、校验和状态机。"
+      }
+    ]
+  },
+  "typeScale": {
+    "display": [
+      48,
+      56,
+      700
+    ],
+    "headline": [
+      36,
+      44,
+      500
+    ],
+    "title": [
+      32,
+      40,
+      500
+    ],
+    "subtitle": [
+      28,
+      36,
+      500
+    ],
+    "heading": [
+      24,
+      32,
+      500
+    ],
+    "section": [
+      20,
+      28,
+      500
+    ],
+    "subheading": [
+      16,
+      24,
+      500
+    ],
+    "body": [
+      14,
+      22,
+      400
+    ],
+    "compact": [
+      13,
+      21,
+      400
+    ],
+    "small": [
+      12,
+      18,
+      400
+    ],
+    "data": [
+      32,
+      40,
+      600
+    ]
+  },
+  "components": [
+    {
+      "id": "button",
+      "name": "按钮",
+      "group": "操作与输入",
+      "use": "用于触发明确的单步操作，主按钮每任务一个并用动作动词加对象命名。",
+      "avoid": "避免同一任务区并列多个主按钮或使用“确定”“提交”这类缺少动作对象的文案。",
+      "states": [
+        "默认",
+        "悬停",
+        "聚焦",
+        "按下",
+        "加载",
+        "禁用"
+      ],
+      "keyboard": "原生 button 用 Tab 聚焦，Enter 或 Space 触发，读屏播报名称、角色与禁用原因，加载时标记 aria-busy 并保持名称稳定。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <button type=\"button\" class=\"ag-btn ag-primary\">生成周报</button>\n  <button type=\"button\" class=\"ag-btn\" disabled aria-describedby=\"publish-reason\">发布周报</button>\n  <p id=\"publish-reason\">需完成内容审核后才能发布</p>\n</div>",
+      "vars": [
+        "gradient-action",
+        "text-on-action",
+        "radius-md",
+        "motion-fast"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "输入框",
+      "group": "操作与输入",
+      "use": "用于收集任务名称、模型名称等单行短文本。",
+      "avoid": "不要用单行输入收集长提示词、多选结果或富文本。",
+      "states": [
+        "默认",
+        "悬停",
+        "聚焦",
+        "已填写",
+        "错误",
+        "禁用",
+        "只读"
+      ],
+      "keyboard": "Tab 聚焦，方向键与编辑键修改内容，读屏播报标签、当前值、必填和错误，错误说明需指向修复方法。",
+      "example": "<div>\n  <label class=\"ag-label\" for=\"task-name\">任务名称</label>\n  <input class=\"ag-field\" id=\"task-name\" name=\"taskName\" type=\"text\" required aria-invalid=\"true\" aria-describedby=\"task-name-error\">\n  <p class=\"ag-error\" id=\"task-name-error\" role=\"alert\">请输入任务名称后再生成</p>\n</div>",
+      "vars": [
+        "bg-field",
+        "text-body",
+        "focus",
+        "radius-sm",
+        "danger"
+      ]
+    },
+    {
+      "id": "textarea",
+      "name": "多行文本",
+      "group": "操作与输入",
+      "use": "用于录入提示词、任务目标和补充说明等多行文本。",
+      "avoid": "不要用多行文本代替结构化的参数选择或长列表。",
+      "states": [
+        "默认",
+        "聚焦",
+        "已填写",
+        "达到上限",
+        "错误",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，Enter 换行，读屏播报标签、字数提示与错误修复方法，提交快捷键须在界面明示。",
+      "example": "<div>\n  <label class=\"ag-label\" for=\"prompt\">提示词</label>\n  <textarea class=\"ag-field\" id=\"prompt\" name=\"prompt\" rows=\"4\" maxlength=\"500\" aria-describedby=\"prompt-hint\">总结本周客户反馈并列出三项改进</textarea>\n  <p class=\"ag-help\" id=\"prompt-hint\">最多 500 字，建议写明目标与输出格式</p>\n</div>",
+      "vars": [
+        "bg-field",
+        "text-body",
+        "focus",
+        "radius-lg",
+        "text-secondary"
+      ]
+    },
+    {
+      "id": "select",
+      "name": "选择框",
+      "group": "操作与输入",
+      "use": "用于从固定且较短的选项列表中选择一项。",
+      "avoid": "不要在选项很多或需要搜索筛选时继续使用原生下拉。",
+      "states": [
+        "默认",
+        "聚焦",
+        "展开",
+        "已选择",
+        "错误",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，Space 或 Alt 加向下键展开，方向键移动选项，Enter 确认，读屏播报标签和当前选项。",
+      "example": "<div>\n  <label class=\"ag-label\" for=\"model\">生成模型</label>\n  <select class=\"ag-field\" id=\"model\" name=\"model\" aria-describedby=\"model-hint\">\n    <option value=\"fast\">快速模型</option>\n    <option value=\"quality\" selected>高质量模型</option>\n  </select>\n  <p class=\"ag-help\" id=\"model-hint\">高质量模型耗时更长</p>\n</div>",
+      "vars": [
+        "bg-field",
+        "text-body",
+        "focus",
+        "radius-sm",
+        "text-secondary"
+      ]
+    },
+    {
+      "id": "radio",
+      "name": "单选组",
+      "group": "操作与输入",
+      "use": "用于互斥且选项较少的单值选择。",
+      "avoid": "不要用多个独立复选框代替互斥单选。",
+      "states": [
+        "默认",
+        "选中",
+        "聚焦",
+        "禁用",
+        "错误"
+      ],
+      "keyboard": "Tab 进入单选组，方向键切换并选中，Space 选中当前项，读屏播报组名、选项名和选中态。",
+      "example": "<fieldset class=\"ag-field\">\n  <legend>输出语言</legend>\n  <label><input type=\"radio\" name=\"language\" value=\"zh\" checked> 中文</label>\n  <label><input type=\"radio\" name=\"language\" value=\"en\"> 英文</label>\n</fieldset>",
+      "vars": [
+        "bg-field",
+        "action-blue",
+        "focus",
+        "radius-full"
+      ]
+    },
+    {
+      "id": "checkbox",
+      "name": "复选框",
+      "group": "操作与输入",
+      "use": "用于可独立勾选的多项设置或确认。",
+      "avoid": "不要用复选框表示互斥选项或触发即时执行。",
+      "states": [
+        "未选",
+        "已选",
+        "部分选中",
+        "聚焦",
+        "错误",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，Space 切换勾选，部分选中由 JS 设置 indeterminate，读屏播报标签、勾选态和说明。",
+      "example": "<div class=\"ag-field\">\n  <input id=\"notify\" name=\"notify\" type=\"checkbox\" checked aria-describedby=\"notify-hint\">\n  <label for=\"notify\">生成完成后通知我</label>\n  <p id=\"notify-hint\">通知将发送到当前工作区</p>\n</div>",
+      "vars": [
+        "bg-field",
+        "action-blue",
+        "focus",
+        "radius-xs"
+      ]
+    },
+    {
+      "id": "switch",
+      "name": "开关",
+      "group": "操作与输入",
+      "use": "用于立即生效的二元开关设置。",
+      "avoid": "不要用开关收集需要统一保存的多项表单值。",
+      "states": [
+        "关",
+        "开",
+        "聚焦",
+        "保存中",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，Space 切换开关，读屏按 switch 播报名称和开关状态，切换结果需有明确反馈。",
+      "example": "<div class=\"ag-field\">\n  <input id=\"auto-archive\" name=\"autoArchive\" type=\"checkbox\" role=\"switch\" aria-describedby=\"archive-hint\">\n  <label for=\"auto-archive\">完成后自动归档</label>\n  <p id=\"archive-hint\">归档后可在历史任务中恢复</p>\n</div>",
+      "vars": [
+        "bg-field",
+        "action-blue",
+        "focus",
+        "radius-full"
+      ]
+    },
+    {
+      "id": "slider",
+      "name": "滑块",
+      "group": "操作与输入",
+      "use": "用于在连续区间内快速调节强度、比例等数值。",
+      "avoid": "不要用滑块设置需要精确录入的大范围数值。",
+      "states": [
+        "默认",
+        "聚焦",
+        "拖动",
+        "已调整",
+        "禁用"
+      ],
+      "keyboard": "Tab 聚焦，方向键微调，Home 与 End 到端点，PageUp 与 PageDown 大步调整，JS 同步 output 与 aria-valuetext。",
+      "example": "<div class=\"ag-field\">\n  <label class=\"ag-label\" for=\"creativity\">创意程度</label>\n  <input id=\"creativity\" name=\"creativity\" type=\"range\" min=\"0\" max=\"100\" step=\"10\" value=\"40\" aria-describedby=\"creativity-value\">\n  <output class=\"ag-value\" id=\"creativity-value\" for=\"creativity\">40</output>\n</div>",
+      "vars": [
+        "bg-field",
+        "action-blue",
+        "focus",
+        "space-8"
+      ]
+    },
+    {
+      "id": "tabs",
+      "name": "标签页",
+      "group": "导航与展示",
+      "use": "用于在同一工作区切换互斥的内容视图。",
+      "avoid": "不要把选项卡用于顺序步骤或需要同时对照的内容。",
+      "states": [
+        "默认",
+        "选中",
+        "悬停",
+        "聚焦",
+        "禁用"
+      ],
+      "keyboard": "Tab 进入选项卡，左右方向键切换，Home 与 End 到首尾，Tab 进入面板，读屏播报名称、选中态和关联面板。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <div role=\"tablist\" aria-label=\"任务视图\">\n    <button type=\"button\" role=\"tab\" id=\"tab-running\" class=\"ag-btn\" aria-selected=\"true\" aria-controls=\"panel-running\">进行中</button>\n    <button type=\"button\" role=\"tab\" id=\"tab-done\" class=\"ag-btn\" aria-selected=\"false\" aria-controls=\"panel-done\" tabindex=\"-1\">已完成</button>\n  </div>\n  <section id=\"panel-running\" role=\"tabpanel\" aria-labelledby=\"tab-running\" tabindex=\"0\">\n    <p>当前有 2 个生成任务</p>\n  </section>\n  <section id=\"panel-done\" role=\"tabpanel\" aria-labelledby=\"tab-done\" tabindex=\"0\" hidden>\n    <p>本周已完成 8 个任务</p>\n  </section>\n</div>",
+      "vars": [
+        "bg-ice",
+        "text-primary",
+        "action-blue",
+        "motion-base"
+      ]
+    },
+    {
+      "id": "breadcrumb",
+      "name": "面包屑",
+      "group": "导航与展示",
+      "use": "用于展示层级路径并支持返回上级页面。",
+      "avoid": "不要把面包屑当作主导航或塞入当前页的下一步操作。",
+      "states": [
+        "默认",
+        "悬停",
+        "聚焦",
+        "当前页",
+        "省略"
+      ],
+      "keyboard": "链接按 Tab 顺序聚焦，Enter 跳转，当前页不可聚焦，读屏通过 nav 标签和 aria-current 识别位置。",
+      "example": "<nav class=\"ag-glass ag-g1\" aria-label=\"面包屑\">\n  <ol>\n    <li><a href=\"/workspace\">工作台</a></li>\n    <li><a href=\"/workspace/tasks\">任务</a></li>\n    <li aria-current=\"page\">生成周报</li>\n  </ol>\n</nav>",
+      "vars": [
+        "text-secondary",
+        "text-muted",
+        "focus",
+        "space-8"
+      ]
+    },
+    {
+      "id": "pagination",
+      "name": "分页",
+      "group": "导航与展示",
+      "use": "用于在长列表或结果集中按页浏览。",
+      "avoid": "不要用分页替代筛选或把少量结果拆成多页。",
+      "states": [
+        "默认",
+        "当前页",
+        "悬停",
+        "聚焦",
+        "禁用",
+        "省略"
+      ],
+      "keyboard": "Tab 聚焦可用页码与翻页按钮，Enter 或 Space 切换页面，读屏播报当前页和可用页码，禁用翻页需说明原因。",
+      "example": "<nav class=\"ag-glass ag-g2\" aria-label=\"任务分页\">\n  <button type=\"button\" class=\"ag-btn\">上一页</button>\n  <button type=\"button\" class=\"ag-btn\">1</button>\n  <button type=\"button\" class=\"ag-btn\" aria-current=\"page\">2</button>\n  <button type=\"button\" class=\"ag-btn\">3</button>\n  <button type=\"button\" class=\"ag-btn\">下一页</button>\n</nav>",
+      "vars": [
+        "bg-ice",
+        "text-primary",
+        "focus",
+        "radius-md"
+      ]
+    },
+    {
+      "id": "card",
+      "name": "卡片",
+      "group": "导航与展示",
+      "use": "用于聚合单个任务或对象的摘要与主要操作。",
+      "avoid": "不要在一张卡片里塞入多个主操作或堆叠无关信息。",
+      "states": [
+        "默认",
+        "悬停",
+        "聚焦",
+        "选中",
+        "加载",
+        "禁用"
+      ],
+      "keyboard": "卡片本身不进入 Tab 顺序，内部链接和按钮按 DOM 顺序聚焦，Enter 或 Space 激活，读屏以 article 和标题定位。",
+      "example": "<article class=\"ag-glass ag-g2\" aria-labelledby=\"task-title\">\n  <span class=\"ag-tag\">进行中</span>\n  <h3 id=\"task-title\">周报生成</h3>\n  <p>已处理 12 份素材</p>\n  <button type=\"button\" class=\"ag-btn ag-primary\">查看任务</button>\n</article>",
+      "vars": [
+        "g2-fill",
+        "g2-blur",
+        "g2-border",
+        "g2-shadow"
+      ]
+    },
+    {
+      "id": "tag",
+      "name": "标签",
+      "group": "导航与展示",
+      "use": "用于标记状态、类别或权限等短文本元信息。",
+      "avoid": "不要用标签承载长段说明或代替主要操作按钮。",
+      "states": [
+        "默认",
+        "可移除",
+        "聚焦",
+        "选中",
+        "禁用"
+      ],
+      "keyboard": "静态标签不可聚焦，可移除标签改为 button 并提供含标签名的 aria-label，Enter 或 Space 移除。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <span class=\"ag-tag\">已授权</span>\n  <span class=\"ag-tag\">数据分析</span>\n</div>",
+      "vars": [
+        "brand-soft",
+        "text-secondary",
+        "radius-full",
+        "space-4"
+      ]
+    },
+    {
+      "id": "table",
+      "name": "表格",
+      "group": "导航与展示",
+      "use": "用于对照多行多列的结构化任务数据。",
+      "avoid": "不要用 div 模拟表格或只靠颜色表达状态。",
+      "states": [
+        "默认",
+        "悬停",
+        "选中",
+        "排序",
+        "加载",
+        "空数据",
+        "错误"
+      ],
+      "keyboard": "表头不可交互时按原生表格语义由读屏朗读行列，行内操作按 DOM 顺序聚焦并用 Enter 或 Space 触发。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <table>\n    <caption>AI 任务用量</caption>\n    <thead>\n      <tr><th scope=\"col\">任务</th><th scope=\"col\">调用次数</th><th scope=\"col\">状态</th></tr>\n    </thead>\n    <tbody>\n      <tr><th scope=\"row\">周报生成</th><td>18</td><td><span class=\"ag-tag\">成功</span></td></tr>\n      <tr><th scope=\"row\">会议纪要</th><td>9</td><td><span class=\"ag-tag\">排队中</span></td></tr>\n    </tbody>\n  </table>\n</div>",
+      "vars": [
+        "bg-ice",
+        "text-body",
+        "line",
+        "space-16"
+      ]
+    },
+    {
+      "id": "progress",
+      "name": "进度条",
+      "group": "导航与展示",
+      "use": "用于展示已有明确总量或阶段的任务完成度。",
+      "avoid": "不要在总量未知时伪造百分比或用进度条替代加载反馈。",
+      "states": [
+        "进行中",
+        "完成",
+        "暂停",
+        "不确定",
+        "错误"
+      ],
+      "keyboard": "进度条通常不聚焦，读屏通过 label 和 progress 元素播报当前值与最大值，完成时在 aria-live 区域通知。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <label for=\"report-progress\">报告生成进度</label>\n  <progress id=\"report-progress\" max=\"100\" value=\"64\">64%</progress>\n  <span aria-hidden=\"true\">64%</span>\n</div>",
+      "vars": [
+        "bg-blue",
+        "action-blue",
+        "radius-full",
+        "motion-base"
+      ]
+    },
+    {
+      "id": "alert",
+      "name": "提示条",
+      "group": "反馈与浮层",
+      "use": "用于在当前页面提示需要立即关注的错误、警告或结果。",
+      "avoid": "不要用静态提示承载短暂反馈或可延迟处理的普通信息。",
+      "states": [
+        "信息",
+        "成功",
+        "警告",
+        "错误",
+        "已关闭"
+      ],
+      "keyboard": "出现时由 role=alert 主动播报，读屏读取标题和修复说明，若可关闭需提供带 aria-label 的按钮。",
+      "example": "<div class=\"ag-glass ag-g2\" role=\"alert\" aria-labelledby=\"parse-error-title\">\n  <h3 id=\"parse-error-title\">素材解析失败</h3>\n  <p>请移除损坏文件后重新上传</p>\n</div>",
+      "vars": [
+        "bg-ice",
+        "info",
+        "text-primary",
+        "radius-lg"
+      ]
+    },
+    {
+      "id": "toast",
+      "name": "轻提示",
+      "group": "反馈与浮层",
+      "use": "用于反馈操作成功或失败等短暂结果且不打断当前流程。",
+      "avoid": "不要用轻提示承载必须立即处理或需要长时间阅读的内容。",
+      "states": [
+        "进入",
+        "显示",
+        "离开",
+        "成功",
+        "错误"
+      ],
+      "keyboard": "轻提示默认不抢焦点，读屏通过 role=status 或 role=alert 播报，含操作时提供可聚焦按钮，Esc 可关闭。",
+      "example": "<div class=\"ag-glass ag-g3\" role=\"status\">周报已生成，可在任务列表查看</div>",
+      "vars": [
+        "g3-fill",
+        "g3-blur",
+        "g3-shadow",
+        "motion-enter"
+      ]
+    },
+    {
+      "id": "dialog",
+      "name": "对话框",
+      "group": "反馈与浮层",
+      "use": "用于需要集中注意并完成确认或编辑的模态任务。",
+      "avoid": "不要用对话框展示可并行浏览的普通内容或连续多层确认。",
+      "states": [
+        "关闭",
+        "打开",
+        "处理中",
+        "错误"
+      ],
+      "keyboard": "原生 dialog 用 showModal 打开，初始焦点落在取消按钮，Tab 在内部循环，Esc 关闭并归还焦点，读屏播报标题和说明。",
+      "example": "<button type=\"button\" class=\"ag-btn ag-danger\" onclick=\"document.getElementById('delete-dialog').showModal()\">删除任务</button>\n<dialog id=\"delete-dialog\" class=\"ag-glass ag-g4\" aria-labelledby=\"delete-title\" aria-describedby=\"delete-desc\">\n  <h2 id=\"delete-title\">删除任务</h2>\n  <p id=\"delete-desc\">删除后无法恢复，请确认不再需要该任务</p>\n  <form method=\"dialog\">\n    <button type=\"submit\" value=\"cancel\" class=\"ag-btn\" autofocus>取消</button>\n    <button type=\"submit\" value=\"confirm\" class=\"ag-btn ag-danger\">删除任务</button>\n  </form>\n</dialog>",
+      "vars": [
+        "g4-fill",
+        "g4-blur",
+        "g4-shadow",
+        "g4-radius"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "name": "工具提示",
+      "group": "反馈与浮层",
+      "use": "用于补充图标或控件的简短解释且不承载关键信息。",
+      "avoid": "不要在提示中放链接、按钮或必须阅读的长文本。",
+      "states": [
+        "隐藏",
+        "悬停显示",
+        "聚焦显示",
+        "已关闭"
+      ],
+      "keyboard": "触发元素可 Tab 聚焦，悬停或聚焦时由 JS 移除 hidden 显示，移出、失焦或按 Esc 后重新隐藏，读屏通过 aria-describedby 朗读。",
+      "example": "<div class=\"ag-glass ag-g1\">\n  <button type=\"button\" class=\"ag-btn\" aria-describedby=\"model-tip\">模型说明</button>\n  <span id=\"model-tip\" role=\"tooltip\" hidden>仅使用当前工作区已授权数据</span>\n</div>",
+      "vars": [
+        "bg-ice",
+        "text-primary",
+        "radius-sm",
+        "shadow-2"
+      ]
+    },
+    {
+      "id": "skeleton",
+      "name": "骨架屏",
+      "group": "反馈与浮层",
+      "use": "用于内容加载期间占位并保持布局稳定。",
+      "avoid": "不要在快速完成或加载失败的场景继续显示骨架屏。",
+      "states": [
+        "加载中",
+        "淡出",
+        "完成",
+        "错误"
+      ],
+      "keyboard": "骨架屏不进入 Tab 顺序，容器标记 aria-busy 与 role=status，占位图形设 aria-hidden，读屏只播报加载说明。",
+      "example": "<div class=\"ag-glass ag-g2\">\n  <p role=\"status\">正在加载任务列表</p>\n  <div aria-busy=\"true\"><div class=\"ag-skeleton\" aria-hidden=\"true\"></div></div>\n</div>",
+      "vars": [
+        "bg-ice",
+        "bg-blue",
+        "radius-md",
+        "motion-base"
+      ]
+    }
+  ],
+  "tokens": {
+    "bg-ice": "#F5F6F8",
+    "bg-blue": "#D6E7FD",
+    "bg-lilac": "#DBDCFA",
+    "bg-field": "#F2F3F5",
+    "panel": "#FFFFFF",
+    "bg-hover": "#E8EAEE",
+    "border-soft": "#DDE0E5",
+    "glass-saturation": "115%",
+    "highlight": "rgba(255,255,255,.4)",
+    "brand-blue": "#5D6EFC",
+    "brand-purple": "#9E7DFB",
+    "brand-soft": "#9181DE",
+    "text-primary": "#23272F",
+    "text-body": "#2C333E",
+    "text-secondary": "#404956",
+    "text-muted": "#515B69",
+    "text-disabled": "#A9AEB8",
+    "text-on-action": "#FFFFFF",
+    "action-blue": "#3856CC",
+    "action-purple": "#7042D4",
+    "focus": "#3247B0",
+    "line": "#737F9A",
+    "success": "#08634C",
+    "warning": "#864400",
+    "danger": "#AC2247",
+    "info": "#254AA9",
+    "shadow-0": "none",
+    "shadow-1": "0 2px 8px rgba(80,100,180,.06)",
+    "shadow-2": "0 4px 16px rgba(80,100,180,.08)",
+    "shadow-3": "0 8px 32px rgba(80,100,180,.12)",
+    "shadow-4": "0 16px 48px rgba(80,100,180,.18)",
+    "shadow-glow": "0 4px 18px rgba(105,110,255,.28)",
+    "size-display": "48px",
+    "leading-display": "56px",
+    "weight-display": "700",
+    "size-headline": "36px",
+    "leading-headline": "44px",
+    "weight-headline": "500",
+    "size-title": "32px",
+    "leading-title": "40px",
+    "weight-title": "500",
+    "size-subtitle": "28px",
+    "leading-subtitle": "36px",
+    "weight-subtitle": "500",
+    "size-heading": "24px",
+    "leading-heading": "32px",
+    "weight-heading": "500",
+    "size-section": "20px",
+    "leading-section": "28px",
+    "weight-section": "500",
+    "size-subheading": "16px",
+    "leading-subheading": "24px",
+    "weight-subheading": "500",
+    "size-body": "14px",
+    "leading-body": "22px",
+    "weight-body": "400",
+    "size-compact": "13px",
+    "leading-compact": "21px",
+    "weight-compact": "400",
+    "size-small": "12px",
+    "leading-small": "18px",
+    "weight-small": "400",
+    "size-data": "32px",
+    "leading-data": "40px",
+    "weight-data": "600",
+    "g1-blur": "28px",
+    "g1-radius": "24px",
+    "g2-blur": "20px",
+    "g2-radius": "16px",
+    "g3-blur": "12px",
+    "g3-radius": "10px",
+    "g4-blur": "28px",
+    "g4-radius": "20px",
+    "g1-fill": "rgba(255,255,255,0.44)",
+    "g1-border": "rgba(255,255,255,0.6)",
+    "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12)",
+    "g2-fill": "rgba(255,255,255,0.76)",
+    "g2-border": "rgba(255,255,255,0.5)",
+    "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08)",
+    "g3-fill": "rgba(255,255,255,0.88)",
+    "g3-border": "rgba(255,255,255,0.4)",
+    "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06)",
+    "g4-fill": "rgba(255,255,255,0.94)",
+    "g4-border": "rgba(255,255,255,0.55)",
+    "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18)",
+    "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(200,214,255,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(214,201,255,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(197,227,255,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff)",
+    "gradient-action": "linear-gradient(110deg, var(--ag-action-purple), var(--ag-action-blue))",
+    "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+    "font-sans": "Inter, \"-apple-system\", BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"noto sans\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+    "font-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+    "space-4": "4px",
+    "space-8": "8px",
+    "space-16": "16px",
+    "space-24": "24px",
+    "space-32": "32px",
+    "space-48": "48px",
+    "radius-xs": "6px",
+    "radius-sm": "8px",
+    "radius-md": "12px",
+    "radius-lg": "16px",
+    "radius-xl": "20px",
+    "radius-2xl": "24px",
+    "radius-full": "999px",
+    "motion-fast": "100ms",
+    "motion-base": "180ms",
+    "motion-lift": "200ms",
+    "motion-enter": "260ms",
+    "motion-ease": "cubic-bezier(.22,1,.36,1)",
+    "motion-reveal": "420ms",
+    "motion-return": "520ms",
+    "motion-stagger": "36ms",
+    "motion-spring": "cubic-bezier(.2,1.32,.36,1)",
+    "button-bg": "var(--ag-gradient-action)",
+    "button-text": "var(--ag-text-on-action)",
+    "shadow-action": "var(--ag-shadow-glow)",
+    "shadow-hover": "var(--ag-shadow-3)",
+    "shadow-danger": "var(--ag-shadow-1)",
+    "button-radius": "var(--ag-radius-md)",
+    "field-bg": "var(--ag-bg-field)",
+    "field-border": "var(--ag-line)",
+    "overlay-scrim": "rgba(20,35,63,.34)"
+  },
+  "darkTokens": {
+    "bg-ice": "#171719",
+    "bg-blue": "#1A2432",
+    "bg-lilac": "#28233B",
+    "bg-field": "#2B2B2F",
+    "panel": "#212124",
+    "bg-hover": "#35353A",
+    "border-soft": "#424249",
+    "glass-saturation": "108%",
+    "highlight": "rgba(255,255,255,.03)",
+    "text-primary": "#F3F4F6",
+    "text-body": "#E2E3E6",
+    "text-secondary": "#C2C5CB",
+    "text-muted": "#AAAFB8",
+    "text-disabled": "#737680",
+    "brand-blue": "#6AAEEC",
+    "brand-purple": "#8D71F6",
+    "brand-soft": "#B0BAFF",
+    "action-blue": "#B5BAFF",
+    "action-purple": "#DFCFFF",
+    "focus": "#BDC9FF",
+    "line": "#86899C",
+    "success": "#76E2C2",
+    "warning": "#FFD18F",
+    "danger": "#FF9FB6",
+    "info": "#A5C6FF",
+    "shadow-1": "0 2px 8px rgba(0,0,0,.08)",
+    "shadow-2": "0 6px 24px rgba(0,0,0,.12)",
+    "shadow-3": "0 10px 32px rgba(0,0,0,.16)",
+    "shadow-4": "0 16px 44px rgba(0,0,0,.24)",
+    "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(40,35,59,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(57,49,95,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(28,56,83,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+    "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+    "gradient-action": "linear-gradient(115deg, #7954DD, #485CDC)",
+    "shadow-action": "none",
+    "shadow-hover": "none",
+    "shadow-danger": "none",
+    "button-bg": "var(--ag-gradient-action)",
+    "field-bg": "var(--ag-bg-field)",
+    "field-border": "var(--ag-line)",
+    "overlay-scrim": "rgba(5,6,10,.65)",
+    "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.58)",
+    "g1-border": "rgba(255,255,255,0.12)",
+    "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+    "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.87)",
+    "g2-border": "rgba(255,255,255,0.1)",
+    "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+    "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.92)",
+    "g3-border": "rgba(255,255,255,0.14)",
+    "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+    "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.96)",
+    "g4-border": "rgba(255,255,255,0.16)",
+    "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+  },
+  "palettes": [
+    {
+      "id": "aurora-light",
+      "name": "极光玻璃",
+      "mode": "light",
+      "accent": "#5D6EFC",
+      "canvas": "#F5F6F8",
+      "panel": "#FFFFFF",
+      "overrides": {}
+    },
+    {
+      "id": "light",
+      "name": "琥珀浅色",
+      "accent": "#B87727",
+      "canvas": "#F5F6F8",
+      "panel": "#FFFFFF",
+      "mode": "light",
+      "overrides": {
+        "panel": "#FFFFFF",
+        "bg-ice": "#F5F6F8",
+        "bg-field": "#F2F3F5",
+        "bg-blue": "#FBEAC9",
+        "bg-lilac": "#F8DCD5",
+        "brand-blue": "#B87727",
+        "brand-purple": "#DEAA66",
+        "brand-soft": "#cb9147",
+        "text-primary": "#24272e",
+        "text-body": "#2c323b",
+        "action-blue": "#854C0E",
+        "action-purple": "#8D4F0F",
+        "focus": "#854C0E",
+        "line": "#7e7d7a",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(243,220,182,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(244,212,195,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(251,234,201,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #8D4F0F, #7E460C)",
+        "shadow-glow": "0 4px 18px rgba(184,119,39,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "rgba(255,255,255,0.44)",
+        "g1-border": "rgba(255,255,255,0.6)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12)",
+        "g2-fill": "rgba(255,255,255,0.76)",
+        "g2-border": "rgba(255,255,255,0.5)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08)",
+        "g3-fill": "rgba(255,255,255,0.88)",
+        "g3-border": "rgba(255,255,255,0.4)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06)",
+        "g4-fill": "rgba(255,255,255,0.94)",
+        "g4-border": "rgba(255,255,255,0.55)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18)"
+      }
+    },
+    {
+      "id": "slate-light",
+      "name": "云朵舞者",
+      "accent": "#BCA49A",
+      "canvas": "#F5F6F8",
+      "panel": "#FFFFFF",
+      "mode": "light",
+      "overrides": {
+        "panel": "#FFFFFF",
+        "bg-ice": "#F5F6F8",
+        "bg-field": "#F2F3F5",
+        "bg-blue": "#F3E4DB",
+        "bg-lilac": "#E3DDF6",
+        "brand-blue": "#BCA49A",
+        "brand-purple": "#B394A2",
+        "brand-soft": "#b89c9e",
+        "text-primary": "#25282f",
+        "text-body": "#2d333c",
+        "action-blue": "#745044",
+        "action-purple": "#81594E",
+        "focus": "#745044",
+        "line": "#84827f",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(236,220,211,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(219,209,233,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(243,228,219,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #81594E, #745365)",
+        "shadow-glow": "0 4px 18px rgba(188,164,154,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "rgba(255,255,255,0.44)",
+        "g1-border": "rgba(255,255,255,0.6)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12)",
+        "g2-fill": "rgba(255,255,255,0.76)",
+        "g2-border": "rgba(255,255,255,0.5)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08)",
+        "g3-fill": "rgba(255,255,255,0.88)",
+        "g3-border": "rgba(255,255,255,0.4)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06)",
+        "g4-fill": "rgba(255,255,255,0.94)",
+        "g4-border": "rgba(255,255,255,0.55)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18)"
+      }
+    },
+    {
+      "id": "ocean-light",
+      "name": "晴空碧海",
+      "accent": "#3879A8",
+      "canvas": "#F5F6F8",
+      "panel": "#FFFFFF",
+      "mode": "light",
+      "overrides": {
+        "panel": "#FFFFFF",
+        "bg-ice": "#F5F6F8",
+        "bg-field": "#F2F3F5",
+        "bg-blue": "#CAEAF8",
+        "bg-lilac": "#D0E1FE",
+        "brand-blue": "#3879A8",
+        "brand-purple": "#55ACB9",
+        "brand-soft": "#4793b1",
+        "text-primary": "#22272f",
+        "text-body": "#2a323d",
+        "action-blue": "#245F8D",
+        "action-purple": "#216B83",
+        "focus": "#245F8D",
+        "line": "#767d84",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(184,220,238,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(188,217,243,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(202,234,248,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #216B83, #305E9A)",
+        "shadow-glow": "0 4px 18px rgba(56,121,168,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "rgba(255,255,255,0.44)",
+        "g1-border": "rgba(255,255,255,0.6)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12)",
+        "g2-fill": "rgba(255,255,255,0.76)",
+        "g2-border": "rgba(255,255,255,0.5)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08)",
+        "g3-fill": "rgba(255,255,255,0.88)",
+        "g3-border": "rgba(255,255,255,0.4)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06)",
+        "g4-fill": "rgba(255,255,255,0.94)",
+        "g4-border": "rgba(255,255,255,0.55)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18)"
+      }
+    },
+    {
+      "id": "forest-light",
+      "name": "森息晨光",
+      "accent": "#497853",
+      "canvas": "#F5F6F8",
+      "panel": "#FFFFFF",
+      "mode": "light",
+      "overrides": {
+        "panel": "#FFFFFF",
+        "bg-ice": "#F5F6F8",
+        "bg-field": "#F2F3F5",
+        "bg-blue": "#CBF0E2",
+        "bg-lilac": "#D1E8F5",
+        "brand-blue": "#497853",
+        "brand-purple": "#97B36C",
+        "brand-soft": "#709660",
+        "text-primary": "#23282e",
+        "text-body": "#2c333c",
+        "action-blue": "#35613E",
+        "action-purple": "#506C32",
+        "focus": "#35613E",
+        "line": "#7d867f",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(187,226,209,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(200,224,223,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(203,240,226,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #506C32, #28624B)",
+        "shadow-glow": "0 4px 18px rgba(73,120,83,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "rgba(255,255,255,0.44)",
+        "g1-border": "rgba(255,255,255,0.6)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12)",
+        "g2-fill": "rgba(255,255,255,0.76)",
+        "g2-border": "rgba(255,255,255,0.5)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08)",
+        "g3-fill": "rgba(255,255,255,0.88)",
+        "g3-border": "rgba(255,255,255,0.4)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06)",
+        "g4-fill": "rgba(255,255,255,0.94)",
+        "g4-border": "rgba(255,255,255,0.55)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18)"
+      }
+    },
+    {
+      "id": "aurora-dark",
+      "name": "极夜烟熏玻璃",
+      "mode": "dark",
+      "accent": "#8D71F6",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "overrides": {}
+    },
+    {
+      "id": "dark",
+      "name": "琥珀深色",
+      "accent": "#F5B544",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "mode": "dark",
+      "overrides": {
+        "panel": "#212124",
+        "bg-ice": "#171719",
+        "bg-field": "#2B2B2F",
+        "bg-blue": "#1E2331",
+        "bg-lilac": "#39252A",
+        "brand-blue": "#F5B544",
+        "brand-purple": "#E68548",
+        "brand-soft": "#ee9d46",
+        "text-primary": "#f2f3f5",
+        "text-body": "#e3e4e7",
+        "action-blue": "#FFD085",
+        "action-purple": "#ffd89b",
+        "focus": "#FFD085",
+        "line": "#989a9e",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(57,37,42,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(95,58,49,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(64,58,52,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #A45C0D, #944127)",
+        "shadow-glow": "0 4px 18px rgba(245,181,68,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.58)",
+        "g1-border": "rgba(255,255,255,0.12)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+        "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.87)",
+        "g2-border": "rgba(255,255,255,0.1)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+        "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.92)",
+        "g3-border": "rgba(255,255,255,0.14)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+        "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.96)",
+        "g4-border": "rgba(255,255,255,0.16)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+      }
+    },
+    {
+      "id": "ocean-dark",
+      "name": "远山暮霭",
+      "accent": "#567899",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "mode": "dark",
+      "overrides": {
+        "panel": "#212124",
+        "bg-ice": "#171719",
+        "bg-field": "#2B2B2F",
+        "bg-blue": "#192735",
+        "bg-lilac": "#232541",
+        "brand-blue": "#567899",
+        "brand-purple": "#779CAE",
+        "brand-soft": "#678aa4",
+        "text-primary": "#f2f3f5",
+        "text-body": "#e3e4e7",
+        "action-blue": "#A4D5FF",
+        "action-purple": "#b4ddff",
+        "focus": "#A4D5FF",
+        "line": "#989a9d",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(35,37,65,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(53,63,89,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(35,52,69,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #416C94, #305C7D)",
+        "shadow-glow": "0 4px 18px rgba(86,120,153,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.58)",
+        "g1-border": "rgba(255,255,255,0.12)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+        "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.87)",
+        "g2-border": "rgba(255,255,255,0.1)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+        "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.92)",
+        "g3-border": "rgba(255,255,255,0.14)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+        "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.96)",
+        "g4-border": "rgba(255,255,255,0.16)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+      }
+    },
+    {
+      "id": "forest-dark",
+      "name": "森息夜语",
+      "accent": "#4D805F",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "mode": "dark",
+      "overrides": {
+        "panel": "#212124",
+        "bg-ice": "#171719",
+        "bg-field": "#2B2B2F",
+        "bg-blue": "#192438",
+        "bg-lilac": "#16322F",
+        "brand-blue": "#4D805F",
+        "brand-purple": "#78A881",
+        "brand-soft": "#639470",
+        "text-primary": "#f2f3f5",
+        "text-body": "#e3e4e6",
+        "action-blue": "#9BE1AF",
+        "action-purple": "#ade6bd",
+        "focus": "#9BE1AF",
+        "line": "#999b9b",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(22,50,47,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(44,76,65,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(33,51,62,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #39734F, #245B4D)",
+        "shadow-glow": "0 4px 18px rgba(77,128,95,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.58)",
+        "g1-border": "rgba(255,255,255,0.12)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+        "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.87)",
+        "g2-border": "rgba(255,255,255,0.1)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+        "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.92)",
+        "g3-border": "rgba(255,255,255,0.14)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+        "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.96)",
+        "g4-border": "rgba(255,255,255,0.16)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+      }
+    },
+    {
+      "id": "slate-dark",
+      "name": "莫兰迪夜",
+      "accent": "#C2A499",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "mode": "dark",
+      "overrides": {
+        "panel": "#212124",
+        "bg-ice": "#171719",
+        "bg-field": "#2B2B2F",
+        "bg-blue": "#202438",
+        "bg-lilac": "#332433",
+        "brand-blue": "#C2A499",
+        "brand-purple": "#AA8EA7",
+        "brand-soft": "#b699a0",
+        "text-primary": "#f2f3f4",
+        "text-body": "#e3e3e6",
+        "action-blue": "#E9C6B8",
+        "action-purple": "#edd0c5",
+        "focus": "#E9C6B8",
+        "line": "#989797",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(51,36,51,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(77,59,77,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(58,56,72,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #895F51, #754F70)",
+        "shadow-glow": "0 4px 18px rgba(194,164,153,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.58)",
+        "g1-border": "rgba(255,255,255,0.12)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+        "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.87)",
+        "g2-border": "rgba(255,255,255,0.1)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+        "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.92)",
+        "g3-border": "rgba(255,255,255,0.14)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+        "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.96)",
+        "g4-border": "rgba(255,255,255,0.16)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+      }
+    },
+    {
+      "id": "terminal-dark",
+      "name": "旧屏微光",
+      "accent": "#6F9F56",
+      "canvas": "#171719",
+      "panel": "#212124",
+      "mode": "dark",
+      "overrides": {
+        "panel": "#212124",
+        "bg-ice": "#171719",
+        "bg-field": "#2B2B2F",
+        "bg-blue": "#192634",
+        "bg-lilac": "#29311E",
+        "brand-blue": "#6F9F56",
+        "brand-purple": "#A7B75D",
+        "brand-soft": "#8bab5a",
+        "text-primary": "#f0f3f2",
+        "text-body": "#e1e3e4",
+        "action-blue": "#B1DB88",
+        "action-purple": "#bfe19d",
+        "focus": "#B1DB88",
+        "line": "#8f978b",
+        "gradient-canvas": "radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(41,49,30,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(69,78,44,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(39,57,57,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719)",
+        "gradient-brand": "linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue))",
+        "gradient-action": "linear-gradient(115deg, #55712D, #3D652F)",
+        "shadow-glow": "0 4px 18px rgba(111,159,86,.25)",
+        "button-bg": "var(--ag-gradient-action)",
+        "field-bg": "var(--ag-bg-field)",
+        "field-border": "var(--ag-line)",
+        "g1-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.58)",
+        "g1-border": "rgba(255,255,255,0.12)",
+        "g1-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16)",
+        "g2-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.87)",
+        "g2-border": "rgba(255,255,255,0.1)",
+        "g2-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12)",
+        "g3-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.92)",
+        "g3-border": "rgba(255,255,255,0.14)",
+        "g3-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08)",
+        "g4-fill": "linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.96)",
+        "g4-border": "rgba(255,255,255,0.16)",
+        "g4-shadow": "inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24)"
+      }
+    }
+  ],
+  "cssText": ":root, [data-ag-palette] {\n  --ag-bg-ice: #F5F6F8;\n  --ag-bg-blue: #D6E7FD;\n  --ag-bg-lilac: #DBDCFA;\n  --ag-bg-field: #F2F3F5;\n  --ag-panel: #FFFFFF;\n  --ag-bg-hover: #E8EAEE;\n  --ag-border-soft: #DDE0E5;\n  --ag-glass-saturation: 115%;\n  --ag-highlight: rgba(255,255,255,.4);\n  --ag-brand-blue: #5D6EFC;\n  --ag-brand-purple: #9E7DFB;\n  --ag-brand-soft: #9181DE;\n  --ag-text-primary: #23272F;\n  --ag-text-body: #2C333E;\n  --ag-text-secondary: #404956;\n  --ag-text-muted: #515B69;\n  --ag-text-disabled: #A9AEB8;\n  --ag-text-on-action: #FFFFFF;\n  --ag-action-blue: #3856CC;\n  --ag-action-purple: #7042D4;\n  --ag-focus: #3247B0;\n  --ag-line: #737F9A;\n  --ag-success: #08634C;\n  --ag-warning: #864400;\n  --ag-danger: #AC2247;\n  --ag-info: #254AA9;\n  --ag-shadow-0: none;\n  --ag-shadow-1: 0 2px 8px rgba(80,100,180,.06);\n  --ag-shadow-2: 0 4px 16px rgba(80,100,180,.08);\n  --ag-shadow-3: 0 8px 32px rgba(80,100,180,.12);\n  --ag-shadow-4: 0 16px 48px rgba(80,100,180,.18);\n  --ag-shadow-glow: 0 4px 18px rgba(105,110,255,.28);\n  --ag-size-display: 48px;\n  --ag-leading-display: 56px;\n  --ag-weight-display: 700;\n  --ag-size-headline: 36px;\n  --ag-leading-headline: 44px;\n  --ag-weight-headline: 500;\n  --ag-size-title: 32px;\n  --ag-leading-title: 40px;\n  --ag-weight-title: 500;\n  --ag-size-subtitle: 28px;\n  --ag-leading-subtitle: 36px;\n  --ag-weight-subtitle: 500;\n  --ag-size-heading: 24px;\n  --ag-leading-heading: 32px;\n  --ag-weight-heading: 500;\n  --ag-size-section: 20px;\n  --ag-leading-section: 28px;\n  --ag-weight-section: 500;\n  --ag-size-subheading: 16px;\n  --ag-leading-subheading: 24px;\n  --ag-weight-subheading: 500;\n  --ag-size-body: 14px;\n  --ag-leading-body: 22px;\n  --ag-weight-body: 400;\n  --ag-size-compact: 13px;\n  --ag-leading-compact: 21px;\n  --ag-weight-compact: 400;\n  --ag-size-small: 12px;\n  --ag-leading-small: 18px;\n  --ag-weight-small: 400;\n  --ag-size-data: 32px;\n  --ag-leading-data: 40px;\n  --ag-weight-data: 600;\n  --ag-g1-blur: 28px;\n  --ag-g1-radius: 24px;\n  --ag-g2-blur: 20px;\n  --ag-g2-radius: 16px;\n  --ag-g3-blur: 12px;\n  --ag-g3-radius: 10px;\n  --ag-g4-blur: 28px;\n  --ag-g4-radius: 20px;\n  --ag-g1-fill: rgba(255,255,255,0.44);\n  --ag-g1-border: rgba(255,255,255,0.6);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12);\n  --ag-g2-fill: rgba(255,255,255,0.76);\n  --ag-g2-border: rgba(255,255,255,0.5);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08);\n  --ag-g3-fill: rgba(255,255,255,0.88);\n  --ag-g3-border: rgba(255,255,255,0.4);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06);\n  --ag-g4-fill: rgba(255,255,255,0.94);\n  --ag-g4-border: rgba(255,255,255,0.55);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18);\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(200,214,255,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(214,201,255,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(197,227,255,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff);\n  --ag-gradient-action: linear-gradient(110deg, var(--ag-action-purple), var(--ag-action-blue));\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-font-sans: Inter, \"-apple-system\", BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"noto sans\", \"Microsoft YaHei\", \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n  --ag-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n  --ag-space-4: 4px;\n  --ag-space-8: 8px;\n  --ag-space-16: 16px;\n  --ag-space-24: 24px;\n  --ag-space-32: 32px;\n  --ag-space-48: 48px;\n  --ag-radius-xs: 6px;\n  --ag-radius-sm: 8px;\n  --ag-radius-md: 12px;\n  --ag-radius-lg: 16px;\n  --ag-radius-xl: 20px;\n  --ag-radius-2xl: 24px;\n  --ag-radius-full: 999px;\n  --ag-motion-fast: 100ms;\n  --ag-motion-base: 180ms;\n  --ag-motion-lift: 200ms;\n  --ag-motion-enter: 260ms;\n  --ag-motion-ease: cubic-bezier(.22,1,.36,1);\n  --ag-motion-reveal: 420ms;\n  --ag-motion-return: 520ms;\n  --ag-motion-stagger: 36ms;\n  --ag-motion-spring: cubic-bezier(.2,1.32,.36,1);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-button-text: var(--ag-text-on-action);\n  --ag-shadow-action: var(--ag-shadow-glow);\n  --ag-shadow-hover: var(--ag-shadow-3);\n  --ag-shadow-danger: var(--ag-shadow-1);\n  --ag-button-radius: var(--ag-radius-md);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-overlay-scrim: rgba(20,35,63,.34);\n  --ag-primary-rgb: 56,86,204;\n  --ag-danger-fill: #AC2247;\n}\n[data-ag-palette=\"aurora-dark\"],\n[data-ag-palette=\"dark\"],\n[data-ag-palette=\"ocean-dark\"],\n[data-ag-palette=\"forest-dark\"],\n[data-ag-palette=\"slate-dark\"],\n[data-ag-palette=\"terminal-dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette]) {\n  --ag-bg-ice: #171719;\n  --ag-bg-blue: #1A2432;\n  --ag-bg-lilac: #28233B;\n  --ag-bg-field: #2B2B2F;\n  --ag-panel: #212124;\n  --ag-bg-hover: #35353A;\n  --ag-border-soft: #424249;\n  --ag-glass-saturation: 108%;\n  --ag-highlight: rgba(255,255,255,.03);\n  --ag-text-primary: #F3F4F6;\n  --ag-text-body: #E2E3E6;\n  --ag-text-secondary: #C2C5CB;\n  --ag-text-muted: #AAAFB8;\n  --ag-text-disabled: #737680;\n  --ag-brand-blue: #6AAEEC;\n  --ag-brand-purple: #8D71F6;\n  --ag-brand-soft: #B0BAFF;\n  --ag-action-blue: #B5BAFF;\n  --ag-action-purple: #DFCFFF;\n  --ag-focus: #BDC9FF;\n  --ag-line: #86899C;\n  --ag-success: #76E2C2;\n  --ag-warning: #FFD18F;\n  --ag-danger: #FF9FB6;\n  --ag-info: #A5C6FF;\n  --ag-shadow-1: 0 2px 8px rgba(0,0,0,.08);\n  --ag-shadow-2: 0 6px 24px rgba(0,0,0,.12);\n  --ag-shadow-3: 0 10px 32px rgba(0,0,0,.16);\n  --ag-shadow-4: 0 16px 44px rgba(0,0,0,.24);\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(40,35,59,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(57,49,95,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(28,56,83,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #7954DD, #485CDC);\n  --ag-shadow-action: none;\n  --ag-shadow-hover: none;\n  --ag-shadow-danger: none;\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-overlay-scrim: rgba(5,6,10,.65);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(141,113,246,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 181,186,255;\n}\n[data-ag-palette=\"light\"],\n:where(html:not([data-ag-palette])) > body:not([arco-theme=\"dark\"]):not([data-ag-palette])[data-palette=\"light\"] {\n  --ag-panel: #FFFFFF;\n  --ag-bg-ice: #F5F6F8;\n  --ag-bg-field: #F2F3F5;\n  --ag-bg-blue: #FBEAC9;\n  --ag-bg-lilac: #F8DCD5;\n  --ag-brand-blue: #B87727;\n  --ag-brand-purple: #DEAA66;\n  --ag-brand-soft: #cb9147;\n  --ag-text-primary: #24272e;\n  --ag-text-body: #2c323b;\n  --ag-action-blue: #854C0E;\n  --ag-action-purple: #8D4F0F;\n  --ag-focus: #854C0E;\n  --ag-line: #7e7d7a;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(243,220,182,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(244,212,195,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(251,234,201,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #8D4F0F, #7E460C);\n  --ag-shadow-glow: 0 4px 18px rgba(184,119,39,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: rgba(255,255,255,0.44);\n  --ag-g1-border: rgba(255,255,255,0.6);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12);\n  --ag-g2-fill: rgba(255,255,255,0.76);\n  --ag-g2-border: rgba(255,255,255,0.5);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08);\n  --ag-g3-fill: rgba(255,255,255,0.88);\n  --ag-g3-border: rgba(255,255,255,0.4);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06);\n  --ag-g4-fill: rgba(255,255,255,0.94);\n  --ag-g4-border: rgba(255,255,255,0.55);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18);\n  --ag-primary-rgb: 133,76,14;\n}\n[data-ag-palette=\"slate-light\"],\n:where(html:not([data-ag-palette])) > body:not([arco-theme=\"dark\"]):not([data-ag-palette])[data-palette=\"slate-light\"] {\n  --ag-panel: #FFFFFF;\n  --ag-bg-ice: #F5F6F8;\n  --ag-bg-field: #F2F3F5;\n  --ag-bg-blue: #F3E4DB;\n  --ag-bg-lilac: #E3DDF6;\n  --ag-brand-blue: #BCA49A;\n  --ag-brand-purple: #B394A2;\n  --ag-brand-soft: #b89c9e;\n  --ag-text-primary: #25282f;\n  --ag-text-body: #2d333c;\n  --ag-action-blue: #745044;\n  --ag-action-purple: #81594E;\n  --ag-focus: #745044;\n  --ag-line: #84827f;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(236,220,211,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(219,209,233,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(243,228,219,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #81594E, #745365);\n  --ag-shadow-glow: 0 4px 18px rgba(188,164,154,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: rgba(255,255,255,0.44);\n  --ag-g1-border: rgba(255,255,255,0.6);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12);\n  --ag-g2-fill: rgba(255,255,255,0.76);\n  --ag-g2-border: rgba(255,255,255,0.5);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08);\n  --ag-g3-fill: rgba(255,255,255,0.88);\n  --ag-g3-border: rgba(255,255,255,0.4);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06);\n  --ag-g4-fill: rgba(255,255,255,0.94);\n  --ag-g4-border: rgba(255,255,255,0.55);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18);\n  --ag-primary-rgb: 116,80,68;\n}\n[data-ag-palette=\"ocean-light\"],\n:where(html:not([data-ag-palette])) > body:not([arco-theme=\"dark\"]):not([data-ag-palette])[data-palette=\"ocean-light\"] {\n  --ag-panel: #FFFFFF;\n  --ag-bg-ice: #F5F6F8;\n  --ag-bg-field: #F2F3F5;\n  --ag-bg-blue: #CAEAF8;\n  --ag-bg-lilac: #D0E1FE;\n  --ag-brand-blue: #3879A8;\n  --ag-brand-purple: #55ACB9;\n  --ag-brand-soft: #4793b1;\n  --ag-text-primary: #22272f;\n  --ag-text-body: #2a323d;\n  --ag-action-blue: #245F8D;\n  --ag-action-purple: #216B83;\n  --ag-focus: #245F8D;\n  --ag-line: #767d84;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(184,220,238,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(188,217,243,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(202,234,248,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #216B83, #305E9A);\n  --ag-shadow-glow: 0 4px 18px rgba(56,121,168,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: rgba(255,255,255,0.44);\n  --ag-g1-border: rgba(255,255,255,0.6);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12);\n  --ag-g2-fill: rgba(255,255,255,0.76);\n  --ag-g2-border: rgba(255,255,255,0.5);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08);\n  --ag-g3-fill: rgba(255,255,255,0.88);\n  --ag-g3-border: rgba(255,255,255,0.4);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06);\n  --ag-g4-fill: rgba(255,255,255,0.94);\n  --ag-g4-border: rgba(255,255,255,0.55);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18);\n  --ag-primary-rgb: 36,95,141;\n}\n[data-ag-palette=\"forest-light\"],\n:where(html:not([data-ag-palette])) > body:not([arco-theme=\"dark\"]):not([data-ag-palette])[data-palette=\"forest-light\"] {\n  --ag-panel: #FFFFFF;\n  --ag-bg-ice: #F5F6F8;\n  --ag-bg-field: #F2F3F5;\n  --ag-bg-blue: #CBF0E2;\n  --ag-bg-lilac: #D1E8F5;\n  --ag-brand-blue: #497853;\n  --ag-brand-purple: #97B36C;\n  --ag-brand-soft: #709660;\n  --ag-text-primary: #23282e;\n  --ag-text-body: #2c333c;\n  --ag-action-blue: #35613E;\n  --ag-action-purple: #506C32;\n  --ag-focus: #35613E;\n  --ag-line: #7d867f;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #ffffff, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(187,226,209,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(200,224,223,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(203,240,226,.86), transparent 64%), linear-gradient(148deg, #f2f5ff, #e5ebff 44%, #e8e5ff 78%, #f0f2ff);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #506C32, #28624B);\n  --ag-shadow-glow: 0 4px 18px rgba(73,120,83,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: rgba(255,255,255,0.44);\n  --ag-g1-border: rgba(255,255,255,0.6);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 32px rgba(80,100,180,.12);\n  --ag-g2-fill: rgba(255,255,255,0.76);\n  --ag-g2-border: rgba(255,255,255,0.5);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 16px rgba(80,100,180,.08);\n  --ag-g3-fill: rgba(255,255,255,0.88);\n  --ag-g3-border: rgba(255,255,255,0.4);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 8px rgba(80,100,180,.06);\n  --ag-g4-fill: rgba(255,255,255,0.94);\n  --ag-g4-border: rgba(255,255,255,0.55);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 16px 48px rgba(80,100,180,.18);\n  --ag-primary-rgb: 53,97,62;\n}\n[data-ag-palette=\"dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette])[data-palette=\"dark\"] {\n  --ag-panel: #212124;\n  --ag-bg-ice: #171719;\n  --ag-bg-field: #2B2B2F;\n  --ag-bg-blue: #1E2331;\n  --ag-bg-lilac: #39252A;\n  --ag-brand-blue: #F5B544;\n  --ag-brand-purple: #E68548;\n  --ag-brand-soft: #ee9d46;\n  --ag-text-primary: #f2f3f5;\n  --ag-text-body: #e3e4e7;\n  --ag-action-blue: #FFD085;\n  --ag-action-purple: #ffd89b;\n  --ag-focus: #FFD085;\n  --ag-line: #989a9e;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(57,37,42,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(95,58,49,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(64,58,52,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #A45C0D, #944127);\n  --ag-shadow-glow: 0 4px 18px rgba(245,181,68,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(230,133,72,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 255,208,133;\n}\n[data-ag-palette=\"ocean-dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette])[data-palette=\"ocean-dark\"] {\n  --ag-panel: #212124;\n  --ag-bg-ice: #171719;\n  --ag-bg-field: #2B2B2F;\n  --ag-bg-blue: #192735;\n  --ag-bg-lilac: #232541;\n  --ag-brand-blue: #567899;\n  --ag-brand-purple: #779CAE;\n  --ag-brand-soft: #678aa4;\n  --ag-text-primary: #f2f3f5;\n  --ag-text-body: #e3e4e7;\n  --ag-action-blue: #A4D5FF;\n  --ag-action-purple: #b4ddff;\n  --ag-focus: #A4D5FF;\n  --ag-line: #989a9d;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(35,37,65,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(53,63,89,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(35,52,69,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #416C94, #305C7D);\n  --ag-shadow-glow: 0 4px 18px rgba(86,120,153,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(119,156,174,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 164,213,255;\n}\n[data-ag-palette=\"forest-dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette])[data-palette=\"forest-dark\"] {\n  --ag-panel: #212124;\n  --ag-bg-ice: #171719;\n  --ag-bg-field: #2B2B2F;\n  --ag-bg-blue: #192438;\n  --ag-bg-lilac: #16322F;\n  --ag-brand-blue: #4D805F;\n  --ag-brand-purple: #78A881;\n  --ag-brand-soft: #639470;\n  --ag-text-primary: #f2f3f5;\n  --ag-text-body: #e3e4e6;\n  --ag-action-blue: #9BE1AF;\n  --ag-action-purple: #ade6bd;\n  --ag-focus: #9BE1AF;\n  --ag-line: #999b9b;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(22,50,47,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(44,76,65,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(33,51,62,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #39734F, #245B4D);\n  --ag-shadow-glow: 0 4px 18px rgba(77,128,95,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(120,168,129,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 155,225,175;\n}\n[data-ag-palette=\"slate-dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette])[data-palette=\"slate-dark\"] {\n  --ag-panel: #212124;\n  --ag-bg-ice: #171719;\n  --ag-bg-field: #2B2B2F;\n  --ag-bg-blue: #202438;\n  --ag-bg-lilac: #332433;\n  --ag-brand-blue: #C2A499;\n  --ag-brand-purple: #AA8EA7;\n  --ag-brand-soft: #b699a0;\n  --ag-text-primary: #f2f3f4;\n  --ag-text-body: #e3e3e6;\n  --ag-action-blue: #E9C6B8;\n  --ag-action-purple: #edd0c5;\n  --ag-focus: #E9C6B8;\n  --ag-line: #989797;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(51,36,51,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(77,59,77,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(58,56,72,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #895F51, #754F70);\n  --ag-shadow-glow: 0 4px 18px rgba(194,164,153,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(170,142,167,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 233,198,184;\n}\n[data-ag-palette=\"terminal-dark\"],\n:where(html:not([data-ag-palette])) > body[arco-theme=\"dark\"]:not([data-ag-palette])[data-palette=\"terminal-dark\"] {\n  --ag-panel: #212124;\n  --ag-bg-ice: #171719;\n  --ag-bg-field: #2B2B2F;\n  --ag-bg-blue: #192634;\n  --ag-bg-lilac: #29311E;\n  --ag-brand-blue: #6F9F56;\n  --ag-brand-purple: #A7B75D;\n  --ag-brand-soft: #8bab5a;\n  --ag-text-primary: #f0f3f2;\n  --ag-text-body: #e1e3e4;\n  --ag-action-blue: #B1DB88;\n  --ag-action-purple: #bfe19d;\n  --ag-focus: #B1DB88;\n  --ag-line: #8f978b;\n  --ag-gradient-canvas: radial-gradient(1000px 640px at 12% -6%, #242937, transparent 60%), radial-gradient(920px 680px at 92% 2%, rgba(41,49,30,.96), transparent 62%), radial-gradient(940px 760px at 80% 94%, rgba(69,78,44,.86), transparent 64%), radial-gradient(760px 560px at 2% 80%, rgba(39,57,57,.86), transparent 64%), linear-gradient(148deg, #1C1E26, #171719 44%, #201F28 78%, #171719);\n  --ag-gradient-brand: linear-gradient(110deg, var(--ag-brand-purple), var(--ag-brand-blue));\n  --ag-gradient-action: linear-gradient(115deg, #55712D, #3D652F);\n  --ag-shadow-glow: 0 4px 18px rgba(111,159,86,.25);\n  --ag-button-bg: var(--ag-gradient-action);\n  --ag-field-bg: var(--ag-bg-field);\n  --ag-field-border: var(--ag-line);\n  --ag-g1-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.58);\n  --ag-g1-border: rgba(255,255,255,0.12);\n  --ag-g1-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 10px 32px rgba(0,0,0,.16);\n  --ag-g2-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.87);\n  --ag-g2-border: rgba(255,255,255,0.1);\n  --ag-g2-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 24px rgba(0,0,0,.12);\n  --ag-g3-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.92);\n  --ag-g3-border: rgba(255,255,255,0.14);\n  --ag-g3-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 2px 8px rgba(0,0,0,.08);\n  --ag-g4-fill: linear-gradient(142deg,rgba(255,255,255,.024),transparent 58%,rgba(167,183,93,.02)),rgba(33,33,36,0.96);\n  --ag-g4-border: rgba(255,255,255,0.16);\n  --ag-g4-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 16px 44px rgba(0,0,0,.24);\n  --ag-primary-rgb: 177,219,136;\n}\n.ag-canvas { background: var(--ag-gradient-canvas); color: var(--ag-text-body); }\n.ag-form-row, .ag-form-row > .ag-label {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--ag-space-8);\n  min-width: 0;\n}\n@keyframes ag-reveal {\n  from { opacity: 0; translate: 0 12px; }\n  to { opacity: 1; translate: 0 0; }\n}\n@media (prefers-reduced-motion: no-preference) {\n  .ag-reveal {\n    animation: ag-reveal var(--ag-motion-reveal) var(--ag-motion-ease) backwards;\n    animation-delay: calc(clamp(0, var(--ag-index, 0), 4) * var(--ag-motion-stagger));\n  }\n  .ag-reveal:focus-within { opacity: 1 !important; translate: none !important; }\n}\n.ag-glass.ag-g1 {\n  --ag-fill: var(--ag-g1-fill);\n  --ag-blur: var(--ag-g1-blur);\n  --ag-edge: var(--ag-g1-border);\n  --ag-curve: var(--ag-g1-radius);\n  --ag-depth: var(--ag-g1-shadow);\n}\n.ag-glass.ag-g2 {\n  --ag-fill: var(--ag-g2-fill);\n  --ag-blur: var(--ag-g2-blur);\n  --ag-edge: var(--ag-g2-border);\n  --ag-curve: var(--ag-g2-radius);\n  --ag-depth: var(--ag-g2-shadow);\n}\n.ag-glass.ag-g3 {\n  --ag-fill: var(--ag-g3-fill);\n  --ag-blur: var(--ag-g3-blur);\n  --ag-edge: var(--ag-g3-border);\n  --ag-curve: var(--ag-g3-radius);\n  --ag-depth: var(--ag-g3-shadow);\n}\n.ag-glass.ag-g4 {\n  --ag-fill: var(--ag-g4-fill);\n  --ag-blur: var(--ag-g4-blur);\n  --ag-edge: var(--ag-g4-border);\n  --ag-curve: var(--ag-g4-radius);\n  --ag-depth: var(--ag-g4-shadow);\n}\n.ag-glass, .ag-surface-content {\n  color: var(--ag-text-body);\n  background: var(--ag-fill, var(--ag-g2-fill));\n  border: 1px solid var(--ag-edge, var(--ag-g2-border));\n  border-radius: var(--ag-curve, var(--ag-g2-radius));\n  box-shadow: var(--ag-depth, var(--ag-g2-shadow));\n  -webkit-backdrop-filter: blur(var(--ag-blur, var(--ag-g2-blur))) saturate(var(--ag-glass-saturation));\n  backdrop-filter: blur(var(--ag-blur, var(--ag-g2-blur))) saturate(var(--ag-glass-saturation));\n}\n.ag-solid, .ag-glass.ag-solid, :is(.ag-glass, .ag-surface-content) :is(.ag-glass, .ag-surface-content), [data-ag-mode=\"business\"] :is(.ag-glass, .ag-surface-content) {\n  color: var(--ag-text-body);\n  background: var(--ag-panel);\n  box-shadow: none;\n  -webkit-backdrop-filter: none;\n  backdrop-filter: none;\n}\n.ag-title { font: 500 var(--ag-size-subheading)/var(--ag-leading-subheading) var(--ag-font-sans); color: var(--ag-text-primary); }\n.ag-body { font: 400 var(--ag-size-body)/var(--ag-leading-body) var(--ag-font-sans); color: var(--ag-text-body); }\n.ag-meta { font: 400 var(--ag-size-small)/var(--ag-leading-small) var(--ag-font-sans); color: var(--ag-text-muted); }\n.ag-value, .ag-label, .ag-help, .ag-error {\n  font: 400 var(--ag-size-body)/var(--ag-leading-body) var(--ag-font-sans);\n  color: var(--ag-text-body);\n}\n.ag-help { color: var(--ag-text-secondary); }\n.ag-error { color: var(--ag-danger); }\n.ag-value { color: var(--ag-text-primary); font-weight: 500; }\n.ag-btn, .ag-field, .ag-tag {\n  box-sizing: border-box;\n  color: var(--ag-text-body);\n  font: 400 var(--ag-size-body)/var(--ag-leading-body) var(--ag-font-sans);\n  border-radius: var(--ag-button-radius);\n  min-height: 32px;\n  padding: 0 16px;\n  border: 1px solid var(--ag-field-border);\n  background: var(--ag-field-bg);\n}\n.ag-btn {\n  cursor: pointer;\n  display: inline-flex;\n  gap: var(--ag-space-8);\n  align-items: center;\n  justify-content: center;\n  padding-inline: 15px;\n  transition: box-shadow var(--ag-motion-base) var(--ag-motion-ease), transform var(--ag-motion-reveal) var(--ag-motion-spring);\n}\n.ag-btn.ag-primary, .ag-btn.ag-danger {\n  border-color: transparent;\n  background: var(--ag-button-bg) border-box;\n  color: var(--ag-button-text);\n  box-shadow: var(--ag-shadow-action);\n}\n.ag-btn.ag-danger { background: var(--ag-danger-fill); box-shadow: var(--ag-shadow-danger); }\n.ag-field { max-width: 100%; padding: 4px 12px; }\n.ag-field:focus { border-color: var(--ag-focus); outline: none; box-shadow: none; }\n.ag-field[aria-invalid=\"true\"] { border-color: var(--ag-danger); }\n.ag-field[aria-invalid=\"true\"]:not(:focus) { background: color-mix(in srgb, var(--ag-danger) 10%, var(--ag-field-bg)); }\n.ag-field :is(input, progress), .ag-glass progress { accent-color: var(--ag-action-blue); }\n.ag-glass > table { background: var(--ag-panel); border-collapse: collapse; font-variant-numeric: tabular-nums; }\n.ag-glass > table :is(th, td) { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--ag-bg-lilac); }\n.ag-btn:is([aria-selected=\"true\"], [aria-current=\"page\"]) { color: var(--ag-focus); border-color: currentColor; font-weight: 600; }\n.ag-skeleton { height: var(--ag-size-body); background: var(--ag-bg-lilac); border-radius: var(--ag-radius-xs); }\n.ag-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--ag-space-8); border-radius: var(--ag-radius-xs); }\n.ag-btn:enabled:hover { box-shadow: var(--ag-shadow-3); }\n.ag-btn:enabled:hover:is(.ag-primary, .ag-danger, [aria-selected=\"true\"], [aria-current=\"page\"]) { box-shadow: var(--ag-shadow-hover); }\n.ag-btn:enabled:active { transform: scale(.97); transition: transform var(--ag-motion-fast) var(--ag-motion-ease); }\n.ag-btn:disabled, .ag-field:disabled { cursor: not-allowed; color: var(--ag-text-disabled); background: var(--ag-bg-ice); box-shadow: none; }\n.ag-btn:focus-visible, .ag-glass :focus-visible:not(.ag-field) { outline: 2px solid var(--ag-focus); outline-offset: 3px; }\n@media (forced-colors: active) {\n  .ag-field:focus { outline: 1px solid Highlight; outline-offset: -1px; }\n}\ndialog.ag-glass::backdrop { background: var(--ag-overlay-scrim); }\n@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  .ag-glass, .ag-surface-content { background: var(--ag-panel); }\n}\n@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {\n  .ag-glass, .ag-surface-content { background: var(--ag-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .ag-btn, .ag-btn:enabled:active { transition: none; transform: none; }\n}\n@media (pointer: coarse) {\n  .ag-btn, .ag-field { min-height: 44px; }\n}\n",
+  "arco": {
+    "target": "@arco-design/web-vue 2.59",
+    "nativeAttribute": "data-theme=\"native\"",
+    "auroraAttribute": "data-theme=\"aurora\"",
+    "darkAttribute": "arco-theme=\"dark\"",
+    "cssFile": "aurora-arco.css",
+    "rules": [
+      "仅适用于使用 Arco Design Vue 的项目。优先使用组件内置功能、默认控件与事件，仅补充缺失的业务行为与无障碍支持。",
+      "右上角配色菜单统一选择 Arco 原生或 Aurora 配色，明暗随配色，无独立明暗开关。html 的 data-theme 取 aurora 时启用玻璃，取 native 或移除时恢复 Arco。深色给 body 添加 arco-theme=\"dark\"，浅色移除该属性。",
+      "桌面侧栏使用 Menu 的 show-collapse-button 和 breakpoint=\"xl\"，保留右下角原生折叠图标。Layout.Sider 同步宽度，按路由控制 selectedKeys。小于 992px 使用抽屉，992–1199px 默认收起为 64px，可展开至 200px，1200px 起默认展开至 216px。",
+      "切换主题不得刷新页面、重新挂载组件或清空表单、筛选、排序、分页、勾选与焦点。传送至 body 的弹层也必须同步换肤。",
+      "两套主题共用组件尺寸、间距和文字排版。玻璃面板可用内阴影描边，输入控件聚焦只改原有边框颜色。深色主按钮各状态无投影，保留键盘焦点轮廓。切换前后核对控件组高度、窄屏换行和下方内容位置。",
+      "优先映射 Arco 的语义变量与状态选择器；不改变 DOM、键盘顺序、校验和异步反馈。减少透明度和减少动态偏好保留实底与静态反馈。",
+      "Arco 项目沿用其间距、栅格、控件尺寸与字体。组件内部使用原生 size、padding 与 gutter。",
+      "带文字的按钮把前置图标放入 #icon 插槽，间距跟随 Arco 尺寸。圆形进度的 size 使用 mini、small、medium 或 large，指定直径用数值型 width。",
+      "Aurora 只扩展颜色、玻璃材质、阴影、圆角、动效和 display/data 两种展示字阶。不要用展示字阶承载正文、表单、表格或按钮。"
+    ],
+    "buttonSizes": [
+      {
+        "name": "mini",
+        "height": 24,
+        "padding": 11,
+        "fontSize": 12
+      },
+      {
+        "name": "small",
+        "height": 28,
+        "padding": 15,
+        "fontSize": 14
+      },
+      {
+        "name": "medium",
+        "height": 32,
+        "padding": 15,
+        "fontSize": 14
+      },
+      {
+        "name": "large",
+        "height": 36,
+        "padding": 19,
+        "fontSize": 14
+      }
+    ],
+    "breakpoints": [
+      {
+        "id": "xs",
+        "min": 0,
+        "margin": 16,
+        "gap": 16,
+        "behavior": "手机。单列内容，卡片跨 24 栏，操作允许换行，宽表格在局部滚动。"
+      },
+      {
+        "id": "sm",
+        "min": 576,
+        "margin": 16,
+        "gap": 16,
+        "behavior": "大屏手机。保持单列主任务，成对的小指标可以并排。"
+      },
+      {
+        "id": "md",
+        "min": 768,
+        "margin": 24,
+        "gap": 16,
+        "behavior": "平板。抽屉导航，辅助内容可下移，表单最多两列。"
+      },
+      {
+        "id": "lg",
+        "min": 992,
+        "margin": 24,
+        "gap": 24,
+        "behavior": "小桌面。展开侧栏，参数区与预览区可以使用两列。"
+      },
+      {
+        "id": "xl",
+        "min": 1200,
+        "margin": 24,
+        "gap": 24,
+        "behavior": "桌面。主辅区约 7:5，卡片网格最多四栏。"
+      },
+      {
+        "id": "xxl",
+        "min": 1600,
+        "margin": 32,
+        "gap": 24,
+        "behavior": "宽屏。内容仍限制在 1280px 内并居中，只增加外部留白。"
+      }
+    ],
+    "components": {
+      "button": {
+        "name": "按钮",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"button-row\">\n    <a-button type=\"primary\" :loading=\"saving\" @click=\"save\">生成方案</a-button>\n    <a-button type=\"secondary\" @click=\"preview = !preview\">查看示例</a-button>\n    <a-button type=\"primary\" status=\"danger\" disabled>删除草稿</a-button>\n  </div>\n  <p v-if=\"preview\">次按钮用于预览，危险操作仅对应删除。</p>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst saving = ref(false)\nconst preview = ref(false)\n\nfunction save() {\n  saving.value = true\n  window.setTimeout(() => {\n    saving.value = false\n  }, 900)\n}\n</script>",
+        "notes": "type 控制主、次、文字与描边样式，status=\"danger\" 仅用于破坏性操作。加载时保留按钮名称并标记 aria-busy。深色主按钮各状态均无投影，键盘聚焦时保留可见轮廓。",
+        "themeVars": [
+          ".arco-btn-primary",
+          ".arco-btn-secondary",
+          ".arco-btn-primary.arco-btn-status-danger",
+          ".arco-btn-disabled",
+          "--primary-6"
+        ]
+      },
+      "input": {
+        "name": "输入框",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"field-block\">\n    <label class=\"ag-label\" for=\"demo-email\">工作邮箱</label>\n    <a-input\n      v-model=\"email\"\n      size=\"large\"\n      allow-clear\n      placeholder=\"name@studio.design\"\n      :error=\"Boolean(error)\"\n      :input-attrs=\"inputAttrs\"\n      @blur=\"validate\"\n    />\n    <p id=\"demo-email-help\" :class=\"error ? 'ag-error' : 'ag-help'\" :role=\"error ? 'alert' : undefined\">\n      {{ error || '用于接收生成结果与导出通知' }}\n    </p>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { computed, ref } from 'vue'\n\nconst email = ref('')\nconst error = ref('')\nconst inputAttrs = computed(() => ({\n  id: 'demo-email',\n  type: 'email',\n  autocomplete: 'email',\n  'aria-invalid': Boolean(error.value),\n  'aria-describedby': 'demo-email-help',\n}))\n\nfunction validate() {\n  error.value = /^\\S+@\\S+\\.\\S+$/.test(email.value)\n    ? ''\n    : '邮箱格式不完整，请检查 @ 后的域名'\n}\n</script>",
+        "notes": "使用 v-model 绑定值，input-attrs 将 id、type 与 aria 属性传给真实 input。聚焦时只显示外层的一条边框，不叠加光圈。error 为真时保留错误色，并说明修复方式。",
+        "themeVars": [
+          ".arco-input-wrapper",
+          ".arco-input-wrapper.arco-input-focus",
+          ".arco-input-wrapper.arco-input-error",
+          ".arco-input-wrapper.arco-input-disabled",
+          "--color-text-1"
+        ]
+      },
+      "textarea": {
+        "name": "多行文本",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"field-block\">\n    <label class=\"ag-label\" for=\"demo-prompt\">提示词</label>\n    <a-textarea\n      v-model=\"prompt\"\n      :max-length=\"120\"\n      show-word-limit\n      auto-size\n      placeholder=\"写明目标、材料与输出格式\"\n      :textarea-attrs=\"{ id: 'demo-prompt', 'aria-describedby': 'demo-prompt-help' }\"\n    />\n    <p class=\"ag-help\" id=\"demo-prompt-help\">最多 120 字，字数接近上限时保留清晰提示。</p>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst prompt = ref('总结本周客户反馈，并列出三项可执行的改进。')\n</script>",
+        "notes": "max-length 与 show-word-limit 共同呈现字数限制，auto-size 让多行输入随内容增长；长提示词不要压缩进单行输入框。",
+        "themeVars": [
+          ".arco-textarea-wrapper",
+          ".arco-textarea-wrapper.arco-textarea-focus",
+          ".arco-textarea-wrapper.arco-textarea-error",
+          ".arco-textarea-wrapper.arco-textarea-disabled",
+          "--color-text-1"
+        ]
+      },
+      "select": {
+        "name": "选择框",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"field-block\">\n    <label class=\"ag-label\" id=\"demo-style-label\">视觉风格</label>\n    <a-select\n      v-model=\"style\"\n      size=\"large\"\n      allow-clear\n      placeholder=\"请选择风格\"\n      :options=\"options\"\n      :aria-labelledby=\"'demo-style-label'\"\n    />\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst style = ref('glass')\nconst options = [\n  { value: 'glass', label: '玻璃拟态' },\n  { value: 'minimal', label: '极简线条' },\n  { value: 'tech', label: '科技仪表' },\n]\n</script>",
+        "notes": "options 以 value/label 驱动选项，键盘可使用方向键切换、Enter 确认；列表弹层跟随 popup 主题，需要保持可搜索和空状态语义。",
+        "themeVars": [
+          ".arco-select-view-single",
+          ".arco-select-view-single.arco-select-view-focus",
+          ".arco-select-dropdown",
+          ".arco-select-dropdown .arco-select-option-selected",
+          "--border-radius-medium"
+        ]
+      },
+      "radio": {
+        "name": "单选组",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-radio-group v-model=\"density\" direction=\"vertical\" aria-label=\"内容密度\">\n    <a-radio value=\"relaxed\">舒展 · 正文 22px 行高</a-radio>\n    <a-radio value=\"balanced\">均衡 · 正文 20px 行高</a-radio>\n    <a-radio value=\"compact\">紧凑 · 正文 18px 行高</a-radio>\n  </a-radio-group>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst density = ref('balanced')\n</script>",
+        "notes": "单选组只绑定一个响应式值，组内选项互斥；type=\"button\" 可切换为分段样式，方向键在组内移动并自动选中。",
+        "themeVars": [
+          ".arco-radio-group-button",
+          ".arco-radio-button.arco-radio-checked",
+          ".arco-radio-icon",
+          ".arco-radio-checked .arco-radio-icon"
+        ]
+      },
+      "checkbox": {
+        "name": "复选框",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"check-list\">\n    <a-checkbox :model-value=\"all\" :indeterminate=\"some\" @change=\"setAll\">全部启用</a-checkbox>\n    <a-checkbox v-model=\"blur\">背景模糊</a-checkbox>\n    <a-checkbox v-model=\"highlight\">顶部高光</a-checkbox>\n    <a-checkbox v-model=\"shadow\">蓝紫柔影</a-checkbox>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { computed, ref } from 'vue'\n\nconst blur = ref(true)\nconst highlight = ref(true)\nconst shadow = ref(false)\nconst all = computed(() => blur.value && highlight.value && shadow.value)\nconst some = computed(() => {\n  const count = [blur.value, highlight.value, shadow.value].filter(Boolean).length\n  return count > 0 && count < 3\n})\n\nfunction setAll(checked) {\n  blur.value = checked\n  highlight.value = checked\n  shadow.value = checked\n}\n</script>",
+        "notes": "多个独立选项使用复选框。未选时保留清晰边界，部分选中用 indeterminate 显示横线，全选显示勾。暗色选中时不加投影，键盘焦点仍需清晰可见。",
+        "themeVars": [
+          ".arco-checkbox-icon",
+          ".arco-checkbox-checked .arco-checkbox-icon",
+          ".arco-checkbox-indeterminate .arco-checkbox-icon"
+        ]
+      },
+      "switch": {
+        "name": "开关",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"switch-list\">\n    <a-switch v-model=\"highlight\" aria-label=\"顶部高光\" />\n    <a-switch v-model=\"shadow\" aria-label=\"蓝紫柔影\" />\n    <a-switch\n      :model-value=\"saving\"\n      :loading=\"saving\"\n      :disabled=\"saving\"\n      aria-label=\"保存中状态\"\n      @change=\"startSaving\"\n    />\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst highlight = ref(true)\nconst shadow = ref(true)\nconst saving = ref(false)\n\nfunction startSaving(checked) {\n  if (!checked || saving.value) return\n  saving.value = true\n  window.setTimeout(() => {\n    saving.value = false\n  }, 900)\n}\n</script>",
+        "notes": "开关对应立即生效的二元设置；异步提交时使用 loading 与 disabled 防止重复切换，完成后释放状态。",
+        "themeVars": [
+          ".arco-switch",
+          ".arco-switch-checked",
+          ".arco-switch-handle"
+        ]
+      },
+      "slider": {
+        "name": "滑块",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"slider-row\">\n    <label class=\"ag-label\" id=\"demo-blur-label\">背景模糊强度</label>\n    <a-slider\n      v-model=\"blur\"\n      :min=\"0\"\n      :max=\"64\"\n      :step=\"1\"\n      :format-tooltip=\"formatTooltip\"\n      :aria-labelledby=\"'demo-blur-label'\"\n    />\n    <output class=\"ag-value\">{{ blur }}px</output>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst blur = ref(24)\n\nfunction formatTooltip(value) {\n  return value + 'px'\n}\n</script>",
+        "notes": "滑块使用 min、max、step 约束范围，format-tooltip 同步单位；演示中调节只影响当前预览，不写回标准变量。",
+        "themeVars": [
+          ".arco-slider-track::before",
+          ".arco-slider-bar",
+          ".arco-slider-btn"
+        ]
+      },
+      "tabs": {
+        "name": "标签页",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-tabs v-model:active-key=\"active\" lazy-load aria-label=\"材质信息\">\n    <a-tab-pane key=\"overview\" title=\"概览\">G2 内容面板用于生成区与设置卡片。</a-tab-pane>\n    <a-tab-pane key=\"material\" title=\"材质\">G1 外壳 · G2 面板 · G3 操作 · G4 浮层。</a-tab-pane>\n    <a-tab-pane key=\"tokens\" title=\"变量\">推荐引用 --ag-g2-fill 与 --ag-g2-blur。</a-tab-pane>\n  </a-tabs>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst active = ref('overview')\n</script>",
+        "notes": "a-tabs 通过 active-key 管理面板，lazy-load 延迟挂载未访问内容；宿主还应补齐 tablist/tab/tabpanel 关系及 ← → Home End 键盘切换。",
+        "themeVars": [
+          ".arco-tabs-tab",
+          ".arco-tabs-tab-active",
+          ".arco-tabs-nav-ink"
+        ]
+      },
+      "breadcrumb": {
+        "name": "面包屑",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <nav aria-label=\"当前位置\">\n    <a-breadcrumb>\n      <a-breadcrumb-item v-for=\"(item, index) in trail.slice(0, depth)\" :key=\"item.id\">\n        <a-button\n          v-if=\"index < depth - 1\"\n          type=\"text\"\n          size=\"mini\"\n          @click=\"depth = index + 1\"\n        >\n          {{ item.label }}\n        </a-button>\n        <span v-else aria-current=\"page\">{{ item.label }}</span>\n      </a-breadcrumb-item>\n    </a-breadcrumb>\n  </nav>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst trail = [\n  { id: 'home', label: '设计系统' },\n  { id: 'components', label: '组件' },\n  { id: 'nav', label: '导航与展示' },\n  { id: 'crumb', label: '面包屑' },\n]\nconst depth = ref(trail.length)\n</script>",
+        "notes": "当前页只呈现文本并标记 aria-current，上级层级保留可点击入口；面包屑容器使用 role=list，分隔符对读屏隐藏。",
+        "themeVars": [
+          ".arco-breadcrumb",
+          ".arco-breadcrumb-item a",
+          ".arco-breadcrumb-item:last-child",
+          ".arco-breadcrumb-item-separator"
+        ]
+      },
+      "pagination": {
+        "name": "分页",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <nav aria-label=\"分页示例\">\n    <a-pagination v-model:current=\"page\" :total=\"118\" :page-size=\"10\" />\n  </nav>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst page = ref(3)\n</script>",
+        "notes": "total 与 page-size 决定总页数，current 双向绑定当前页；为列表项补齐 aria-label、aria-current 与键盘操作，长页码区域应可换行或横向滚动。",
+        "themeVars": [
+          ".arco-pagination-item",
+          ".arco-pagination-item-active",
+          ".arco-pagination-item-disabled",
+          ".arco-pagination-option"
+        ]
+      },
+      "card": {
+        "name": "卡片",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-card\n    hoverable\n    role=\"button\"\n    tabindex=\"0\"\n    :aria-pressed=\"selected\"\n    @click=\"selected = !selected\"\n    @keydown.enter.prevent=\"selected = !selected\"\n    @keydown.space.prevent=\"selected = !selected\"\n  >\n    <strong>G2 内容面板</strong>\n    <p>跟随主题的 G2 内容面板，适合设置与短内容。</p>\n    <a-button type=\"text\" size=\"small\" @click.stop=\"liked = !liked\">\n      {{ liked ? '取消收藏' : '收藏卡片' }}\n    </a-button>\n  </a-card>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst selected = ref(false)\nconst liked = ref(false)\n</script>",
+        "notes": "a-card 提供基础玻璃容器，hoverable 仅用于可点击卡片；卡片内独立操作需阻止冒泡，并为键盘 Enter/Space 与 aria-pressed 补齐语义。",
+        "themeVars": [
+          ".arco-card",
+          ".arco-card-header-title",
+          "--border-radius-large"
+        ]
+      },
+      "tag": {
+        "name": "标签",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"tag-row\">\n    <a-tag\n      v-for=\"tag in tags\"\n      :key=\"tag.id\"\n      size=\"large\"\n      checkable\n      closable\n      :checked=\"picked.includes(tag.id)\"\n      @check=\"(checked) => toggle(tag.id, checked)\"\n      @close=\"remove(tag.id)\"\n    >\n      {{ tag.label }}\n    </a-tag>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst tags = ref([\n  { id: 'glass', label: '玻璃拟态' },\n  { id: 'ai', label: 'AI 生成' },\n  { id: 'done', label: '已验收' },\n])\nconst picked = ref(['glass'])\n\nfunction toggle(id, checked) {\n  picked.value = checked\n    ? [...new Set([...picked.value, id])]\n    : picked.value.filter((item) => item !== id)\n}\n\nfunction remove(id) {\n  tags.value = tags.value.filter((tag) => tag.id !== id)\n  picked.value = picked.value.filter((item) => item !== id)\n}\n</script>",
+        "notes": "可勾选标签用于筛选或标记，closable 用于移除当前条件；受控移除时需要从数据源删除标签，并为自定义键盘操作补齐 role 与 aria-checked。",
+        "themeVars": [
+          ".arco-tag",
+          ".arco-tag.arco-tag-checked"
+        ]
+      },
+      "table": {
+        "name": "表格",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-table\n    :columns=\"columns\"\n    :data=\"rows\"\n    row-key=\"id\"\n    :row-selection=\"rowSelection\"\n    v-model:selected-keys=\"picked\"\n    :pagination=\"{ pageSize: 3, size: 'small' }\"\n    :scroll=\"{ x: 460 }\"\n  >\n    <template #status=\"{ record }\">\n      <a-tag size=\"large\">{{ record.status }}</a-tag>\n    </template>\n  </a-table>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst picked = ref(['input'])\nconst rowSelection = { type: 'checkbox', showCheckedAll: true }\nconst columns = [\n  { title: '组件', dataIndex: 'name', sortable: { sortDirections: ['ascend', 'descend'] } },\n  { title: '分组', dataIndex: 'group', sortable: { sortDirections: ['ascend', 'descend'] } },\n  { title: '状态', dataIndex: 'status', slotName: 'status' },\n  { title: '变量数', dataIndex: 'vars', align: 'right' },\n]\nconst rows = [\n  { id: 'button', name: '按钮', group: '操作与输入', status: '已验收', vars: 4 },\n  { id: 'input', name: '输入框', group: '操作与输入', status: '已验收', vars: 4 },\n  { id: 'dialog', name: '对话框', group: '反馈与浮层', status: '评审中', vars: 4 },\n  { id: 'table', name: '表格', group: '导航与展示', status: '已验收', vars: 4 },\n]\n</script>",
+        "notes": "列配置以 sortable 开启本地排序，row-selection 与 selected-keys 管理跨页选择；窄屏设置 scroll.x，并为排序表头补齐 aria-sort 与键盘触发。",
+        "themeVars": [
+          ".arco-table-container",
+          ".arco-table-th",
+          ".arco-table-tr-checked",
+          ".arco-table-pagination"
+        ]
+      },
+      "progress": {
+        "name": "进度条",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div\n    role=\"progressbar\"\n    aria-label=\"生成设计规范进度\"\n    aria-valuemin=\"0\"\n    aria-valuemax=\"100\"\n    :aria-valuenow=\"progress\"\n  >\n    <div aria-hidden=\"true\">\n      <a-progress :percent=\"progress / 100\" :show-text=\"false\" />\n    </div>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst progress = ref(64)\n</script>",
+        "notes": "将 0–100 的进度除以 100 后传给 percent，外层 aria-valuenow 保留原值，隐藏内部重复 role。圆形进度若指定直径，用 :width=\"72\"，size 只接受 Arco 尺寸档位。",
+        "themeVars": [
+          ".arco-progress-line",
+          ".arco-progress-line-bar",
+          ".arco-progress-line-text"
+        ]
+      },
+      "alert": {
+        "name": "提示条",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-alert\n    v-if=\"visible\"\n    type=\"warning\"\n    title=\"当前对比度接近下限\"\n    closable\n    @close=\"visible = false\"\n  >\n    浅色图片上建议将白色填充提高到 45% 以上，或改用实底。\n  </a-alert>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst visible = ref(true)\n</script>",
+        "notes": "Arco Alert 使用 info、success、warning、error 四种类型；危险说明应可关闭且保留在数据源控制下，关闭按钮需具备中文名称。",
+        "themeVars": [
+          ".arco-alert",
+          ".arco-alert-info",
+          ".arco-alert-success",
+          ".arco-alert-warning",
+          ".arco-alert-error"
+        ]
+      },
+      "toast": {
+        "name": "轻提示",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <div class=\"toast-actions\">\n    <a-button type=\"primary\" @click=\"show('success', '已复制玻璃 CSS 片段')\">成功提示</a-button>\n    <a-button type=\"secondary\" @click=\"show('warning', '填充低于 25%，请检查对比度')\">警告提示</a-button>\n    <a-button type=\"primary\" status=\"danger\" @click=\"show('error', '复制失败，请手动复制')\">错误提示</a-button>\n  </div>\n</template>",
+        "script": "<script setup>\nimport { Message } from '@arco-design/web-vue'\n\nfunction show(kind, content) {\n  const options = { content, duration: 2800, closable: true, showIcon: true }\n  if (kind === 'success') Message.success(options)\n  else if (kind === 'warning') Message.warning(options)\n  else if (kind === 'error') Message.error(options)\n  else Message.info(options)\n}\n</script>",
+        "notes": "轻提示通过 Message 的命令式 API 直接触发，duration 与 closable 控制自动消失和手动关闭；组件卸载时清理串联提示使用的定时器。",
+        "themeVars": [
+          ".arco-message",
+          ".arco-message-info .arco-message-icon",
+          ".arco-message-success .arco-message-icon",
+          ".arco-message-warning .arco-message-icon",
+          ".arco-message-error .arco-message-icon"
+        ]
+      },
+      "dialog": {
+        "name": "对话框",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-button type=\"primary\" @click=\"open = true\">保存为材质预设</a-button>\n  <a-modal\n    v-model:visible=\"open\"\n    title=\"保存材质预设\"\n    :footer=\"false\"\n    :width=\"'min(430px, calc(100vw - 32px))'\"\n    :mask-closable=\"!saving\"\n    :esc-to-close=\"!saving\"\n  >\n    <label class=\"ag-label\" for=\"preset-name\">预设名称</label>\n    <a-input\n      v-model=\"name\"\n      :disabled=\"saving\"\n      :input-attrs=\"{ id: 'preset-name' }\"\n      placeholder=\"请输入预设名称\"\n    />\n    <div class=\"modal-actions\">\n      <a-button type=\"secondary\" :disabled=\"saving\" @click=\"open = false\">取消</a-button>\n      <a-button type=\"primary\" :loading=\"saving\" :disabled=\"saving\" @click=\"save\">确认保存</a-button>\n    </div>\n  </a-modal>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst open = ref(false)\nconst name = ref('极光玻璃 · 方案 A')\nconst saving = ref(false)\n\nfunction save() {\n  saving.value = true\n  window.setTimeout(() => {\n    saving.value = false\n    open.value = false\n  }, 800)\n}\n</script>",
+        "notes": "a-modal 默认传送至 body 并锁定页面滚动；宿主需补齐 role=\"dialog\"、aria-modal、焦点陷阱与关闭后的焦点归还，提交中阻止 Esc 和遮罩误关闭。",
+        "themeVars": [
+          ".arco-modal",
+          ".arco-modal-mask",
+          ".arco-modal-header",
+          ".arco-modal-footer"
+        ]
+      },
+      "tooltip": {
+        "name": "工具提示",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-tooltip v-model:popup-visible=\"open\" position=\"top\">\n    <a-button\n      type=\"secondary\"\n      :aria-describedby=\"open ? 'copy-tip' : undefined\"\n      @click=\"open = !open\"\n      @keydown.esc=\"open = false\"\n    >\n      复制 CSS\n    </a-button>\n    <template #content>\n      <span id=\"copy-tip\" role=\"tooltip\">复制当前演示材质的 CSS 片段</span>\n    </template>\n  </a-tooltip>\n</template>",
+        "script": "<script setup>\nimport { ref } from 'vue'\n\nconst open = ref(false)\n</script>",
+        "notes": "a-tooltip 默认悬停触发，popup-visible 可同时支持触屏点击与 Esc 关闭；为内容建立稳定 id，并通过 aria-describedby 关联触发控件。",
+        "themeVars": [
+          ".arco-tooltip-content",
+          ".arco-tooltip-popup-arrow",
+          "--color-tooltip-bg"
+        ]
+      },
+      "skeleton": {
+        "name": "骨架屏",
+        "package": "@arco-design/web-vue",
+        "template": "<template>\n  <a-skeleton :loading=\"loading\" animation>\n    <a-skeleton-shape shape=\"square\" size=\"large\" />\n    <a-skeleton-line :rows=\"3\" :widths=\"['60%', '90%', '40%']\" />\n    <template #content>\n      <strong>G2 内容面板</strong>\n      <p>跟随主题的 G2 内容面板，适合设置与短内容。</p>\n    </template>\n  </a-skeleton>\n</template>",
+        "script": "<script setup>\nimport { onBeforeUnmount, onMounted, ref } from 'vue'\n\nconst loading = ref(true)\nlet timer = null\n\nonMounted(() => {\n  timer = window.setTimeout(() => {\n    loading.value = false\n  }, 1400)\n})\n\nonBeforeUnmount(() => window.clearTimeout(timer))\n</script>",
+        "notes": "a-skeleton 在 loading 为 true 时渲染默认骨架插槽，完成后切换到 content 插槽；宿主容器标记 aria-busy，并提供加载状态播报。",
+        "themeVars": [
+          ".arco-skeleton-shape",
+          ".arco-skeleton-line-row"
+        ]
+      }
+    }
+  }
+}

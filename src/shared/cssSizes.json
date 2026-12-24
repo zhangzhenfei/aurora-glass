@@ -1,0 +1,64 @@
+{
+  "tokens": {
+    "raw": "25.1",
+    "gzip": "3.3"
+  },
+  "glass": {
+    "raw": "32.2",
+    "gzip": "5.0"
+  },
+  "adapter": {
+    "raw": "40.8",
+    "gzip": "6.0"
+  },
+  "arco": {
+    "raw": "73.0",
+    "gzip": "11.0"
+  },
+  "palettes": {
+    "aurora-light": {
+      "raw": "10.6",
+      "gzip": "2.9"
+    },
+    "light": {
+      "raw": "10.5",
+      "gzip": "2.9"
+    },
+    "slate-light": {
+      "raw": "10.5",
+      "gzip": "2.9"
+    },
+    "ocean-light": {
+      "raw": "10.5",
+      "gzip": "2.9"
+    },
+    "forest-light": {
+      "raw": "10.5",
+      "gzip": "2.9"
+    },
+    "aurora-dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    },
+    "dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    },
+    "ocean-dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    },
+    "forest-dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    },
+    "slate-dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    },
+    "terminal-dark": {
+      "raw": "10.8",
+      "gzip": "2.9"
+    }
+  }
+}

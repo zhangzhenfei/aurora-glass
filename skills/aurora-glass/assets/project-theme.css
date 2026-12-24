@@ -1,0 +1,23 @@
+@import "./aurora-tokens.css";
+
+[data-ag-palette] .project-card {
+  color: var(--ag-text-body);
+  background: var(--ag-panel);
+  border-color: var(--ag-g2-border);
+  border-radius: var(--ag-g2-radius);
+  box-shadow: var(--ag-g2-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    [data-ag-palette] .project-card {
+      background: var(--ag-g2-fill);
+      backdrop-filter: blur(var(--ag-g2-blur)) saturate(var(--ag-glass-saturation));
+    }
+  }
+}
+[data-ag-palette] .project-primary:enabled {
+  color: var(--ag-button-text);
+  background: var(--ag-button-bg) border-box;
+  border-color: transparent;
+  box-shadow: var(--ag-shadow-action);
+}

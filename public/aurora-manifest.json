@@ -1,0 +1,146 @@
+{
+  "version": "2.2.0",
+  "entries": {
+    "tokens": [
+      "aurora-tokens.css"
+    ],
+    "glass": [
+      "aurora-glass.css"
+    ],
+    "arco": [
+      "aurora-glass.css",
+      "aurora-arco.css"
+    ]
+  },
+  "examples": {
+    "html": "index-aurora.html",
+    "vue": "EmailForm.vue",
+    "react": "EmailForm.jsx",
+    "css": "project-theme.css"
+  },
+  "palettes": {
+    "aurora-light": "aurora-glass.aurora-light.css",
+    "light": "aurora-glass.light.css",
+    "slate-light": "aurora-glass.slate-light.css",
+    "ocean-light": "aurora-glass.ocean-light.css",
+    "forest-light": "aurora-glass.forest-light.css",
+    "aurora-dark": "aurora-glass.aurora-dark.css",
+    "dark": "aurora-glass.dark.css",
+    "ocean-dark": "aurora-glass.ocean-dark.css",
+    "forest-dark": "aurora-glass.forest-dark.css",
+    "slate-dark": "aurora-glass.slate-dark.css",
+    "terminal-dark": "aurora-glass.terminal-dark.css"
+  },
+  "typographyPolicy": {
+    "minimumBodyPx": 14,
+    "allowedSmallRoles": {
+      "metadata": "非关键时间、编号或版本",
+      "count": "不影响操作决策的徽标计数"
+    },
+    "compact": "13px 仅在明确指定紧凑模式时使用，字段、纠错、常规操作和决定任务下一步的状态仍用正文。",
+    "examples": [
+      {
+        "avoid": "上传限制用 12px 灰字",
+        "use": "fieldHelp",
+        "reason": "限制会决定用户能否上传，窄屏允许换行。"
+      },
+      {
+        "avoid": "表格把待审核和任务编号都当成元数据",
+        "use": "tableCell",
+        "reason": "状态使用 14px 并保留文字，编号可以使用 metadata。"
+      },
+      {
+        "avoid": "将删除按钮缩小到 12px 或裁去一半",
+        "use": "action",
+        "reason": "优先给操作列留足宽度，横向滚动时保持操作可达。"
+      },
+      {
+        "avoid": "在玻璃上再次降低整段文字透明度",
+        "use": "description",
+        "reason": "次要文字使用语义颜色，长文和表格使用实底。"
+      }
+    ]
+  },
+  "files": {
+    "aurora-glass.json": {
+      "bytes": 141185,
+      "gzipBytes": 33478
+    },
+    "foundation.tokens.json": {
+      "bytes": 12226,
+      "gzipBytes": 1421
+    },
+    "aurora-glass.css": {
+      "bytes": 32946,
+      "gzipBytes": 5084
+    },
+    "aurora-tokens.css": {
+      "bytes": 25709,
+      "gzipBytes": 3413
+    },
+    "aurora-arco.css": {
+      "bytes": 41814,
+      "gzipBytes": 6154
+    },
+    "index-aurora.html": {
+      "bytes": 632,
+      "gzipBytes": 399
+    },
+    "EmailForm.vue": {
+      "bytes": 527,
+      "gzipBytes": 333
+    },
+    "EmailForm.jsx": {
+      "bytes": 571,
+      "gzipBytes": 341
+    },
+    "project-theme.css": {
+      "bytes": 698,
+      "gzipBytes": 313
+    },
+    "aurora-glass.aurora-light.css": {
+      "bytes": 10817,
+      "gzipBytes": 2946
+    },
+    "aurora-glass.light.css": {
+      "bytes": 10779,
+      "gzipBytes": 2949
+    },
+    "aurora-glass.slate-light.css": {
+      "bytes": 10786,
+      "gzipBytes": 2950
+    },
+    "aurora-glass.ocean-light.css": {
+      "bytes": 10785,
+      "gzipBytes": 2957
+    },
+    "aurora-glass.forest-light.css": {
+      "bytes": 10784,
+      "gzipBytes": 2955
+    },
+    "aurora-glass.aurora-dark.css": {
+      "bytes": 11029,
+      "gzipBytes": 2992
+    },
+    "aurora-glass.dark.css": {
+      "bytes": 11017,
+      "gzipBytes": 2982
+    },
+    "aurora-glass.ocean-dark.css": {
+      "bytes": 11027,
+      "gzipBytes": 2987
+    },
+    "aurora-glass.forest-dark.css": {
+      "bytes": 11027,
+      "gzipBytes": 2986
+    },
+    "aurora-glass.slate-dark.css": {
+      "bytes": 11028,
+      "gzipBytes": 2991
+    },
+    "aurora-glass.terminal-dark.css": {
+      "bytes": 11026,
+      "gzipBytes": 2996
+    }
+  }
+}

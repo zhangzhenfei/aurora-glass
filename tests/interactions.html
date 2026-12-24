@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Aurora Glass 常用交互检查</title>
+<style>
+  body { font: 14px/1.6 system-ui; margin: 24px; }
+  iframe { display: block; margin-top: 16px; border: 0; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1>常用组件交互检查</h1>
+<output>准备中</output>
+<pre></pre>
+<details>
+  <summary>检查范围</summary>
+  <p>在桌面 1440×900 与手机 390×844、亮色与暗色下，检查输入错误恢复、弹窗与抽屉焦点、Escape/Tab、下拉与提示气泡可见性，以及 Native / Aurora 原地切换的状态与布局稳定性。显式 palette URL 加载，结束后恢复本机偏好。</p>
+</details>
+<iframe title="真实页面预览"></iframe>
+<script type="module">
+  import { kit } from '../src/system.js'
+
+  const frame = document.querySelector('iframe')
+  const status = document.querySelector('output')
+  const errors = document.querySelector('pre')
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve))
+  const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim()
+  const PREF_KEYS = [
+    'aurora-glass-arco-theme',
+    'aurora-glass-color-mode',
+    'aurora-glass-palette-light',
+    'aurora-glass-palette-dark',
+  ]
+  const savedPrefs = new Map()
+  let preferSnapshot = false
+  try {
+    for (const key of PREF_KEYS) savedPrefs.set(key, localStorage.getItem(key))
+    preferSnapshot = true
+  } catch {
+    preferSnapshot = false
+  }
+
+  function restorePreferences() {
+    if (!preferSnapshot) return ''
+    let issue = ''
+    for (const [key, value] of savedPrefs) {
+      try {
+        if (value === null) localStorage.removeItem(key)
+        else localStorage.setItem(key, value)
+        if (localStorage.getItem(key) !== value) issue += `${key} 未恢复；`
+      } catch (error) {
+        issue += `${key} 恢复失败（${error.message}）；`
+      }
+    }
+    return issue
+  }
+
+  window.addEventListener('pagehide', restorePreferences)
+
+  function finishPreferences() {
+    const issue = restorePreferences()
+    window.removeEventListener('pagehide', restorePreferences)
+    return issue
+  }
+
+  async function waitFor(check, label, timeout = 4000) {
+    const deadline = performance.now() + timeout
+    while (!check()) {
+      if (performance.now() >= deadline) throw new Error(`等待超时：${label}`)
+      await nextFrame()
+    }
+  }
+
+  function visible(node) {
+    if (!node?.isConnected) return false
+    const doc = node.ownerDocument
+    const view = doc.defaultView
+    const rect = node.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return false
+    for (let current = node; current && current !== doc.documentElement; current = current.parentElement) {
+      const style = view.getComputedStyle(current)
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) <= 0) return false
+    }
+    return true
+  }
+
+  function visibleOne(doc, selector) {
+    return [...doc.querySelectorAll(selector)].filter(visible).at(-1) || null
+  }
+
+  function byText(doc, selector, text) {
+    return [...doc.querySelectorAll(selector)].filter(visible).find(node => clean(node.textContent) === text) || null
+  }
+
+  function describeElement(node) {
+    if (!node) return '无'
+    return `${node.tagName?.toLowerCase() || 'node'}「${clean(node.textContent).slice(0, 28)}」`
+  }
+
+  function describeRect(rect) {
+    return `left=${rect.left.toFixed(1)} top=${rect.top.toFixed(1)} right=${rect.right.toFixed(1)} bottom=${rect.bottom.toFixed(1)} (${rect.width.toFixed(1)}×${rect.height.toFixed(1)})`
+  }
+
+  async function revealControl(node, label) {
+    if (!node) throw new Error(`缺少${label}`)
+    node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    await nextFrame()
+    return node
+  }
+
+  async function clickControl(node, label, focus = false) {
+    const control = await revealControl(node, label)
+    if (focus) control.focus({ preventScroll: true })
+    control.click()
+  }
+
+  function setValue(input, value) {
+    const View = input.ownerDocument.defaultView
+    const proto = input.tagName === 'TEXTAREA' ? View.HTMLTextAreaElement.prototype : View.HTMLInputElement.prototype
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(input, value)
+    input.dispatchEvent(new View.Event('input', { bubbles: true, composed: true }))
+  }
+
+  function pressKey(target, key, init = {}) {
+    const View = target.ownerDocument.defaultView
+    target.dispatchEvent(new View.KeyboardEvent('keydown', {
+      key,
+      code: key,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    }))
+  }
+
+  const TABBABLE = [
+    'a[href]',
+    'button',
+    'input',
+    'select',
+    'textarea',
+    '[tabindex]',
+  ].join(',')
+
+  function focusVisibleInTree(node) {
+    const doc = node.ownerDocument
+    const view = doc.defaultView
+    for (let current = node; current && current !== doc.documentElement; current = current.parentElement) {
+      if (current.hasAttribute('hidden') || current.hasAttribute('inert') ||
+          current.getAttribute('aria-hidden') === 'true') return false
+      const style = view.getComputedStyle(current)
+      if (style.display === 'none' || style.visibility === 'hidden' ||
+          style.visibility === 'collapse' || style.contentVisibility === 'hidden') return false
+    }
+    return true
+  }
+
+  function visibleChoiceLabel(input) {
+    return Boolean(input.labels) && [...input.labels].some(label =>
+      focusVisibleInTree(label) && label.getClientRects().length > 0)
+  }
+
+  function keyboardFocusable(node) {
+    if (node.matches(':disabled') || node.matches('input[type="hidden"]')) return false
+    if (node.tabIndex < 0 || !focusVisibleInTree(node)) return false
+    if (node.matches('input[type="radio"], input[type="checkbox"]') && visibleChoiceLabel(node)) return true
+    return node.getClientRects().length > 0
+  }
+
+  function keyboardTabStops(container) {
+    const candidates = [...container.querySelectorAll(TABBABLE)].filter(keyboardFocusable)
+    const radioGroups = new Map()
+    for (const node of candidates) {
+      if (!node.matches('input[type="radio"][name]') || !node.name) continue
+      let byName = radioGroups.get(node.form)
+      if (!byName) {
+        byName = new Map()
+        radioGroups.set(node.form, byName)
+      }
+      const group = byName.get(node.name) || []
+      group.push(node)
+      byName.set(node.name, group)
+    }
+    return candidates.filter(node => {
+      if (!node.matches('input[type="radio"][name]') || !node.name) return true
+      const group = radioGroups.get(node.form)?.get(node.name) || []
+      const selected = group.find(item => item.checked)
+      return !selected || node === selected
+    })
+  }
+
+  async function checkFocusLoop(doc, overlay, label) {
+    const items = keyboardTabStops(overlay)
+    if (items.length < 2) throw new Error(`${label}可聚焦项不足：${items.length}`)
+    const first = items[0]
+    const last = items.at(-1)
+    last.focus({ preventScroll: true })
+    pressKey(last, 'Tab')
+    await waitFor(() => doc.activeElement === first,
+      `${label} Tab 未从末项回到首项（当前 ${describeElement(doc.activeElement)}）`, 1500)
+    first.focus({ preventScroll: true })
+    pressKey(first, 'Tab', { shiftKey: true })
+    await waitFor(() => doc.activeElement === last,
+      `${label} Shift+Tab 未从首项回到末项（当前 ${describeElement(doc.activeElement)}）`, 1500)
+  }
+
+  function checkWithinViewport(doc, node, label) {
+    if (!visible(node)) throw new Error(`${label}不可见`)
+    const view = doc.defaultView
+    const rect = node.getBoundingClientRect()
+    const width = view.innerWidth
+    const height = view.innerHeight
+    if (rect.left < -1 || rect.top < -1 || rect.right > width + 1 || rect.bottom > height + 1) {
+      throw new Error(`${label}越界：${describeRect(rect)}，视口 ${width}×${height}`)
+    }
+  }
+
+  function offsetBox(node) {
+    let left = 0
+    let top = 0
+    for (let current = node; current; current = current.offsetParent) {
+      left += current.offsetLeft
+      top += current.offsetTop
+    }
+    return [left, top, node.offsetWidth, node.offsetHeight]
+  }
+
+  function layoutSnapshot(doc, selectors) {
+    const root = doc.documentElement
+    const snapshot = { page: [[root.scrollWidth, root.scrollHeight]] }
+    for (const selector of selectors) {
+      snapshot[selector] = [...doc.querySelectorAll(selector)].filter(visible).map(offsetBox)
+    }
+    return snapshot
+  }
+
+  function layoutDiff(before, after) {
+    for (const key of Object.keys(before)) {
+      const left = before[key]
+      const right = after[key]
+      if (!right || left.length !== right.length) return `${key} 可见项 ${left.length}→${right?.length ?? 0}`
+      for (let index = 0; index < left.length; index++) {
+        if (left[index].some((value, axis) => Math.abs(value - right[index][axis]) > 1)) {
+          return `${key}[${index}] ${left[index].join(',')}→${right[index].join(',')}`
+        }
+      }
+    }
+    return ''
+  }
+
+  async function switchTheme(doc, optionLabel, expectedTheme, dark) {
+    const select = doc.querySelector('.topbar-palette')
+    if (!visible(select)) throw new Error('顶栏配色选择框不可见')
+    select.click()
+    let option = null
+    try {
+      await waitFor(() => {
+        const dropdown = visibleOne(doc, '.arco-select-dropdown')
+        if (!dropdown) return false
+        option = [...dropdown.querySelectorAll('.arco-select-option')]
+          .find(node => visible(node) && clean(node.textContent) === optionLabel) || null
+        return Boolean(option)
+      }, `配色下拉出现「${optionLabel}」`, 3000)
+    } catch (error) {
+      const labels = [...doc.querySelectorAll('.arco-select-dropdown .arco-select-option')]
+        .filter(visible).map(node => clean(node.textContent))
+      throw new Error(`${error.message}；可选：${labels.join(' / ') || '无'}`)
+    }
+    option.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    await nextFrame()
+    option.click()
+    await waitFor(() => {
+      const root = doc.documentElement
+      return root.dataset.theme === expectedTheme &&
+        doc.body.hasAttribute('arco-theme') === dark &&
+        !visibleOne(doc, '.arco-select-dropdown')
+    }, `切换到 ${expectedTheme}/${dark ? 'dark' : 'light'}`, 3500)
+    await nextFrame()
+    await nextFrame()
+  }
+
+  async function checkThemeStability(doc, palette, selectors, stateCheck, label) {
+    const dark = palette === 'aurora-dark'
+    await nextFrame()
+    await nextFrame()
+    const before = layoutSnapshot(doc, selectors)
+    const initialIssue = stateCheck?.() || ''
+    if (initialIssue) throw new Error(`${label}切换前状态异常：${initialIssue}`)
+
+    await switchTheme(doc, 'Arco 原生', 'native', dark)
+    let stateIssue = stateCheck?.() || ''
+    let diff = layoutDiff(before, layoutSnapshot(doc, selectors))
+    if (stateIssue) throw new Error(`${label}切到 Native 后状态丢失：${stateIssue}`)
+    if (diff) throw new Error(`${label}切到 Native 后布局变化：${diff}`)
+
+    const paletteLabel = kit.palettes.find(item => item.id === palette)?.name || palette
+    await switchTheme(doc, paletteLabel, 'aurora', dark)
+    stateIssue = stateCheck?.() || ''
+    diff = layoutDiff(before, layoutSnapshot(doc, selectors))
+    if (stateIssue) throw new Error(`${label}切回 Aurora 后状态丢失：${stateIssue}`)
+    if (diff) throw new Error(`${label}切回 Aurora 后布局变化：${diff}`)
+  }
+
+  let loadCount = 0
+  async function loadPage(palette, page, viewport, readySelector) {
+    frame.width = viewport.width
+    frame.height = viewport.height
+    let loaded = false
+    const onLoad = () => { loaded = true }
+    frame.addEventListener('load', onLoad)
+    frame.src = `/?theme=aurora&palette=${encodeURIComponent(palette)}&case=${++loadCount}#/${page}`
+    try {
+      await waitFor(() => loaded, `页面加载 ${page}`, 12000)
+    } finally {
+      frame.removeEventListener('load', onLoad)
+    }
+    const doc = frame.contentDocument
+    await waitFor(() => doc.querySelector(readySelector) && doc.querySelector('.page-container')?.firstElementChild,
+      `页面挂载 ${readySelector}`, 6000)
+    await doc.fonts?.ready
+    await nextFrame()
+    await nextFrame()
+    const root = doc.documentElement
+    const dark = palette === 'aurora-dark'
+    if (root.dataset.theme !== 'aurora' || doc.body.hasAttribute('arco-theme') !== dark) {
+      throw new Error(`显式 URL 未应用 ${palette}：theme=${root.dataset.theme} dark=${doc.body.hasAttribute('arco-theme')}`)
+    }
+    if (root.scrollWidth > root.clientWidth + 1) {
+      throw new Error(`页面横向溢出 ${root.scrollWidth}/${root.clientWidth}`)
+    }
+    return doc
+  }
+
+  async function inspectInput(doc, palette) {
+    const input = doc.querySelector('#demo-email')
+    if (!visible(input)) throw new Error('工作邮箱输入框不可见')
+    const wrapper = input.closest('.arco-input-wrapper')
+    const help = doc.querySelector('#demo-email-help')
+    const errorButton = byText(doc, '.demo-actions .arco-btn', '错误示例')
+    await clickControl(errorButton, '「错误示例」按钮')
+    await waitFor(() => input.getAttribute('aria-invalid') === 'true' &&
+      help?.classList.contains('is-error') &&
+      help?.getAttribute('role') === 'alert' &&
+      wrapper?.classList.contains('arco-input-error'), '输入错误提示出现', 2000)
+    if (!clean(help.textContent).includes('邮箱格式不完整')) {
+      throw new Error(`错误提示文案不符：${clean(help.textContent)}`)
+    }
+    input.focus({ preventScroll: true })
+    setValue(input, 'hello@aurora.design')
+    await waitFor(() => input.getAttribute('aria-invalid') === 'false' &&
+      !help.classList.contains('is-error') &&
+      !wrapper.classList.contains('arco-input-error') &&
+      clean(help.textContent).includes('用于接收'), '输入错误提示恢复', 2500)
+    setValue(input, '保留内容@aurora.design')
+    await waitFor(() => input.value === '保留内容@aurora.design', '保留输入内容写入', 1000)
+    const value = input.value
+    await checkThemeStability(doc, palette, [
+      '.detail-head', '.demo-panel', '.field-block', '.field-help', '.demo-foot', '.demo-actions .arco-btn',
+    ], () => {
+      if (doc.querySelector('#demo-email') !== input) return '输入框节点被替换'
+      if (input.value !== value) return `输入值变为 ${input.value}`
+      return ''
+    }, '输入框')
+  }
+
+  async function inspectDialog(doc, palette) {
+    const trigger = byText(doc, '.demo-stage .arco-btn', '保存为材质预设')
+    await clickControl(trigger, '「保存为材质预设」按钮', true)
+    let modal = null
+    await waitFor(() => {
+      modal = visibleOne(doc, '.demo-dialog')
+      return Boolean(modal && modal.getAttribute('role') === 'dialog' && modal.getAttribute('aria-modal') === 'true')
+    }, '弹窗打开', 3500)
+    await waitFor(() => modal.contains(doc.activeElement), '弹窗初始焦点进入', 2000)
+    const cancel = modal.querySelector('[data-demo-cancel]')
+    if (doc.activeElement !== cancel) {
+      throw new Error(`弹窗初始焦点应在取消按钮，实际 ${describeElement(doc.activeElement)}`)
+    }
+    const labelledBy = modal.getAttribute('aria-labelledby')
+    if (!labelledBy || !doc.getElementById(labelledBy)) {
+      throw new Error(`弹窗缺少有效 aria-labelledby：${labelledBy}`)
+    }
+    await checkFocusLoop(doc, modal, '弹窗')
+    pressKey(doc.activeElement || modal, 'Escape')
+    await waitFor(() => !visibleOne(doc, '.demo-dialog'), '弹窗按 Escape 关闭', 4000)
+    await waitFor(() => doc.activeElement === trigger,
+      `弹窗关闭后焦点未回到触发按钮（当前 ${describeElement(doc.activeElement)}）`, 2000)
+    await checkThemeStability(doc, palette, [
+      '.detail-head', '.demo-panel', '.demo-stage', '.demo-stage .arco-btn', '.demo-foot',
+    ], () => trigger.isConnected ? '' : '触发按钮被替换', '弹窗页')
+  }
+
+  async function inspectSelect(doc, palette) {
+    const select = doc.querySelector('.demo-select')
+    await clickControl(select, '视觉风格选择框')
+    let dropdown = null
+    let options = []
+    await waitFor(() => {
+      dropdown = visibleOne(doc, '.arco-select-dropdown')
+      if (!dropdown) return false
+      options = [...dropdown.querySelectorAll('.arco-select-option')].filter(visible)
+      return options.length === 4
+    }, '视觉风格下拉打开', 3000)
+    await nextFrame()
+    await nextFrame()
+    checkWithinViewport(doc, dropdown, '视觉风格下拉')
+    const labels = options.map(option => clean(option.textContent))
+    for (const label of ['玻璃拟态', '极简线条', '科技仪表', '活力渐变']) {
+      if (!labels.includes(label)) throw new Error(`下拉缺少「${label}」：${labels.join('、')}`)
+    }
+    const choice = options.find(option => clean(option.textContent) === '极简线条')
+    await clickControl(choice, '「极简线条」选项')
+    await waitFor(() => !visibleOne(doc, '.arco-select-dropdown'), '选择下拉关闭', 3000)
+    const help = doc.querySelector('.field-help')
+    await waitFor(() => clean(help?.textContent).includes('极简线条'), '选择结果回填', 2000)
+    await checkThemeStability(doc, palette, [
+      '.detail-head', '.demo-panel', '.field-block', '.demo-select', '.field-help', '.demo-foot',
+    ], () => {
+      if (doc.querySelector('.demo-select') !== select) return '选择框节点被替换'
+      if (!clean(doc.querySelector('.field-help')?.textContent).includes('极简线条')) {
+        return `选择结果变为 ${clean(doc.querySelector('.field-help')?.textContent)}`
+      }
+      return ''
+    }, '选择框')
+  }
+
+  const TIPS = [
+    { id: 'copy', label: '复制 CSS' },
+    { id: 'material', label: '材质说明' },
+    { id: 'tokens', label: '变量提示' },
+  ]
+
+  async function inspectTooltip(doc, palette) {
+    for (const tip of TIPS) {
+      const button = await revealControl(byText(doc, '.tooltip-stage .arco-btn', tip.label), `「${tip.label}」按钮`)
+      button.focus({ preventScroll: true })
+      let bubble = null
+      await waitFor(() => {
+        const text = doc.getElementById(`demo-tip-${tip.id}`)
+        bubble = text?.closest('.arco-tooltip-content') || null
+        return Boolean(bubble && visible(text) && visible(bubble))
+      }, `提示「${tip.label}」显示`, 2500)
+      await nextFrame()
+      await nextFrame()
+      checkWithinViewport(doc, bubble, `提示「${tip.label}」`)
+
+      pressKey(button, 'Escape')
+      await waitFor(() => {
+        const current = doc.getElementById(`demo-tip-${tip.id}`)?.closest('.arco-tooltip-content')
+        return !current || !visible(current)
+      }, `提示「${tip.label}」按 Escape 关闭`, 2500)
+
+      button.click()
+      await waitFor(() => {
+        const text = doc.getElementById(`demo-tip-${tip.id}`)
+        return Boolean(text && visible(text) && visible(text.closest('.arco-tooltip-content')))
+      }, `提示「${tip.label}」点击显示`, 2500)
+      button.click()
+      await waitFor(() => {
+        const current = doc.getElementById(`demo-tip-${tip.id}`)?.closest('.arco-tooltip-content')
+        return !current || !visible(current)
+      }, `提示「${tip.label}」再次点击关闭`, 2500)
+    }
+    const buttons = [...doc.querySelectorAll('.tooltip-stage .arco-btn')]
+    await checkThemeStability(doc, palette, [
+      '.detail-head', '.demo-panel', '.tooltip-stage', '.tip-wrap .arco-btn', '.demo-foot',
+    ], () => {
+      const current = [...doc.querySelectorAll('.tooltip-stage .arco-btn')]
+      return current.length === buttons.length && current.every((node, index) => node === buttons[index])
+        ? '' : '提示触发按钮被替换'
+    }, '文字提示')
+  }
+
+  async function inspectArco(doc, palette) {
+    const dark = palette === 'aurora-dark'
+    const formInput = [...doc.querySelectorAll('.lab-form input')]
+      .find(input => input.getAttribute('placeholder') === '输入至少 3 个字符')
+    if (!visible(formInput)) throw new Error('实验台任务名称输入框不可见')
+    setValue(formInput, '跨皮肤保留任务')
+    await waitFor(() => formInput.value === '跨皮肤保留任务', '任务名称写入', 1500)
+
+    const drawerTrigger = byText(doc, '.lab-form .lab-actions .arco-btn', '打开抽屉')
+    await clickControl(drawerTrigger, '「打开抽屉」按钮', true)
+    let drawer = null
+    await waitFor(() => {
+      drawer = visibleOne(doc, '.arco-drawer')
+      return Boolean(drawer &&
+        drawer.getAttribute('role') === 'dialog' &&
+        drawer.getAttribute('aria-modal') === 'true' &&
+        drawer.contains(doc.activeElement))
+    }, '抽屉打开并进入焦点', 3500)
+    await waitFor(() => {
+      const rect = drawer.getBoundingClientRect()
+      const view = doc.defaultView
+      return rect.left >= -1 && rect.top >= -1 &&
+        rect.right <= view.innerWidth + 1 && rect.bottom <= view.innerHeight + 1
+    }, '抽屉打开后未完全进入视口', 3000)
+    if (!clean(drawer.textContent).includes('跨皮肤保留任务')) throw new Error('抽屉未同步任务名称输入')
+    if (!drawer.getAttribute('aria-labelledby') && !drawer.getAttribute('aria-label')) {
+      throw new Error('抽屉缺少可访问名称')
+    }
+    await checkFocusLoop(doc, drawer, '抽屉')
+
+    for (const [label, expectedTheme] of [['Native', 'native'], ['Aurora', 'aurora']]) {
+      const radio = [...drawer.querySelectorAll('.lab-overlay-theme .arco-radio-button')]
+        .find(node => clean(node.textContent) === label)
+      if (!radio) throw new Error(`抽屉内缺少 ${label} 主题切换`)
+      radio.click()
+      await waitFor(() => doc.documentElement.dataset.theme === expectedTheme &&
+        doc.body.hasAttribute('arco-theme') === dark, `抽屉内切换到 ${label}`, 2500)
+      if (!drawer.isConnected || !visible(drawer)) throw new Error(`抽屉在 ${label} 切换后关闭或重建`)
+      if (!clean(drawer.textContent).includes('跨皮肤保留任务')) {
+        throw new Error(`${label} 切换后抽屉任务名称丢失`)
+      }
+    }
+
+    pressKey(doc.activeElement || drawer, 'Escape')
+    await waitFor(() => !visibleOne(doc, '.arco-drawer'), '抽屉按 Escape 关闭', 4000)
+    await waitFor(() => doc.activeElement === drawerTrigger,
+      `抽屉关闭后焦点未回到触发按钮（当前 ${describeElement(doc.activeElement)}）`, 2000)
+
+    const moreButton = byText(doc, '.lab-gallery .lab-actions .arco-btn', '更多操作')
+    await clickControl(moreButton, '「更多操作」下拉按钮', true)
+    let dropdown = null
+    let options = []
+    await waitFor(() => {
+      dropdown = visibleOne(doc, '.arco-dropdown')
+      if (!dropdown) return false
+      options = [...dropdown.querySelectorAll('.arco-dropdown-option')].filter(visible)
+      return options.length >= 2
+    }, '更多操作下拉显示', 3000)
+    await nextFrame()
+    await nextFrame()
+    checkWithinViewport(doc, dropdown, '更多操作下拉')
+    const labels = options.map(option => clean(option.textContent))
+    for (const label of ['复制任务编号', '清空表格筛选']) {
+      if (!labels.includes(label)) throw new Error(`更多操作缺少「${label}」：${labels.join('、')}`)
+    }
+    await clickControl(moreButton, '「更多操作」下拉按钮')
+    await waitFor(() => !visibleOne(doc, '.arco-dropdown'), '更多操作下拉关闭', 3000)
+
+    const value = formInput.value
+    await checkThemeStability(doc, palette, [
+      '.page-head', '.lab-main-grid', '.lab-form', '.lab-actions .arco-btn', '.lab-table-toolbar', '.lab-gallery',
+    ], () => {
+      if (doc.querySelector('.lab-form input[placeholder="输入至少 3 个字符"]') !== formInput) {
+        return '任务名称输入框被替换'
+      }
+      if (formInput.value !== value) return `任务名称变为 ${formInput.value}`
+      return ''
+    }, '实验台')
+  }
+
+  const scenarios = [
+    { page: 'components/input', ready: '#demo-email', label: '输入错误恢复', run: inspectInput },
+    { page: 'components/dialog', ready: '[data-demo-dialog-trigger]', label: '弹窗焦点与关闭', run: inspectDialog },
+    { page: 'components/select', ready: '.demo-select', label: '下拉可见性与选择', run: inspectSelect },
+    { page: 'components/tooltip', ready: '.tooltip-stage', label: '气泡可见性与越界', run: inspectTooltip },
+    { page: 'arco', ready: '.lab-form .lab-actions', label: '抽屉与下拉流程', run: inspectArco },
+  ]
+  const viewports = [
+    { label: '桌面', width: 1440, height: 900 },
+    { label: '手机', width: 390, height: 844 },
+  ]
+  let checked = 0
+  let failed = 0
+
+  async function run() {
+    for (const palette of ['aurora-light', 'aurora-dark']) {
+      for (const viewport of viewports) {
+        for (const scenario of scenarios) {
+          const name = `${palette} · ${viewport.label} ${viewport.width} · ${scenario.label}`
+          status.textContent = `检查中 ${checked} · ${name}`
+          const doc = await loadPage(palette, scenario.page, viewport, scenario.ready)
+          try {
+            await scenario.run(doc, palette)
+            checked++
+          } catch (error) {
+            checked++
+            failed++
+            errors.textContent += `${name} · ${error.message}\n`
+          }
+        }
+      }
+    }
+    const restoreIssue = finishPreferences()
+    if (restoreIssue) {
+      failed++
+      errors.textContent += `偏好恢复 · ${restoreIssue}\n`
+    }
+    status.textContent = `完成 ${checked} 项 · ${failed} 处异常`
+  }
+
+  run().catch(error => {
+    const restoreIssue = finishPreferences()
+    status.textContent = `检查中断 · ${error.message}`
+    errors.textContent += `中断 · ${error.message}\n`
+    if (restoreIssue) errors.textContent += `偏好恢复 · ${restoreIssue}\n`
+  })
+</script>
+</html>

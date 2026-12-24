@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Aurora Glass 阅读回归检查</title>
+<style>
+  body { font: 14px/1.6 system-ui; margin: 24px; }
+  iframe { border: 0; height: 844px; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1>阅读与布局检查</h1>
+<output>准备中</output>
+<pre></pre>
+<details><summary>小字用途核对（按元素和字号归组）</summary><pre id="samples"></pre></details>
+<iframe title="真实页面预览"></iframe>
+<script type="module">
+  import { kit } from '../src/system.js'
+
+  const frame = document.querySelector('iframe')
+  const status = document.querySelector('output')
+  const errors = document.querySelector('pre')
+  const samples = new Map()
+  const baseline = new Map()
+  const pages = {
+    ...Object.fromEntries(kit.components.map(({ id }) => [`components/${id}`, ['.rule-card p']])),
+    'components/slider': ['.field-label', '.slider-ticks span', '.value-badge', '.slider-preview-chip'],
+    'components/input': ['.field-label', '.field-help'],
+    'components': ['.component-card-use'],
+    'foundations/material': ['.material-stats span', '.material-stats strong', '.material-shadow'],
+    'foundations/type': ['.page-desc', '.reading-example span', '.reading-example p'],
+    'templates/workbench': ['.field-help'],
+    'templates/business-table': ['.arco-table-td'],
+    'overview': ['.page-desc', '.gp-use', '.gp-params dd', '.spec-copy > span', '.scene-meta-copy > span', '.demo-side-title span', '.demo-side p'],
+    'foundations/color': [],
+    'foundations/layout': [],
+    'foundations/icon-motion': ['.icon-tile span'],
+    'templates/brand': ['.brand-lockup span:not(.brand-mark)', '.brand-swatch code'],
+    'arco': [],
+    'resources/download': ['.download-hint', '.download-manifest span:not(.manifest-check)', '.integration-help'],
+    'resources/sources': [],
+    'resources/rules': [],
+    'resources/checklist': [],
+  }
+  let checked = 0
+  let failed = 0
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve))
+
+  function smallTextReason(node, page, size) {
+    if (page === 'foundations/type' && node.matches('.tiny-example, .role-specimen, .type-specimen')) return '字阶与反例演示'
+    if (size !== '12px') return ''
+    if (node.matches('.char-count, .rule-count, .group-tab > span, .filter-count, .group-count, .component-card-foot > span, .wb-field-head > span, .biz-status-count, .arco-textarea-word-limit')) return '计数'
+    if (node.matches('.detail-id, .rule-code-icon, .layer-index, .material-id, .showcase-thumb-glass span, .type-article-foot span, .wb-material-radio strong, .flow-index, .biz-task-name code, .mode-head code, .source-index, .mode-index, .principle-index, .rule-num, .checklist-index')) return '编号、标识或更新时间'
+    if (page === 'arco' && node.matches('.arco-steps-item-description, .arco-progress-line-text, .arco-tag:not(.arco-table .arco-tag)')) return 'Arco 原生规格演示'
+    if (page === 'foundations/layout' && node.matches('.layout-current-tag')) return '断点徽标'
+    if (page === 'resources/rules' && node.matches('.arco-tag') && kit.guide.modes.some(mode => mode.id === node.textContent.trim())) return '模式编号'
+    if (page === 'resources/download' && node.matches('.arco-tag') && node.textContent.trim() === 'cssText') return '字段标识'
+    if (page === 'resources/checklist' && node.matches('.arco-tag') && /^\d+\s*\/\s*\d+$/.test(node.textContent.trim())) return '分组计数'
+    return ''
+  }
+
+  function inspectTable(doc, width, report) {
+    const table = doc.querySelector('.biz-arco-table .arco-table-content')
+    if (!table) return report('任务表未加载')
+    const viewport = table.getBoundingClientRect()
+    const cells = table.querySelectorAll('tbody tr .arco-table-td:last-child')
+    if (!cells.length) report('缺少操作列')
+    if (!table.querySelector('thead input[type="checkbox"]')?.getAttribute('aria-label')) report('全选框没有可访问名称')
+    for (const cell of cells) {
+      const row = cell.closest('tr')
+      const id = row.querySelector('.biz-task-name code')?.textContent.trim()
+      const label = row.querySelector('input[type="checkbox"]')?.getAttribute('aria-label')
+      if (!id || !label?.includes(id)) report('行勾选框没有关联任务编号')
+      const buttons = cell.querySelectorAll('button, .biz-done-mark')
+      if (buttons.length !== 2) report('行操作缺失')
+      for (const button of buttons) {
+        const rect = button.getBoundingClientRect()
+        if (button.matches('button') && !button.getAttribute('aria-label')?.includes(id)) report(`行操作未关联 ${id}`)
+        if (rect.left < viewport.left - 1 || rect.right > viewport.right + 1 || button.scrollWidth > button.clientWidth + 1) report(`操作按钮超出表格 ${button.textContent.trim()}`)
+        if (rect.top < cell.getBoundingClientRect().top - 1 || rect.bottom > cell.getBoundingClientRect().bottom + 1) report('按钮超出操作行')
+      }
+    }
+    if (width >= 1200 && table.scrollWidth > table.clientWidth + 1) report(`桌面表格仍需横向滚动 ${table.scrollWidth}/${table.clientWidth}`)
+    if (width < 768 && viewport.width - cells[0]?.getBoundingClientRect().width < 150) report('窄屏固定操作遮挡任务')
+  }
+
+  function inspectReading(content, colors, report) {
+    function checkRole(node, key) {
+      if (!node) return report(`缺少文字角色 ${key}`)
+      const { typography, color, weight } = kit.textRoles[key]
+      const [size, height] = kit.typeScale[typography]
+      const expected = colors[color].match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16))
+      const style = getComputedStyle(node)
+      if (style.color !== `rgb(${expected.join(', ')})` || Number(style.fontWeight) !== weight ||
+          style.fontSize !== `${size}px` || style.lineHeight !== `${height}px`) {
+        report(`${key} ${style.fontSize}/${style.lineHeight} ${style.fontWeight} ${style.color}`)
+      }
+    }
+    checkRole(content.querySelector('.reading-example span'), 'body')
+    checkRole(content.querySelector('.reading-example p'), 'fieldHelp')
+    for (const key of Object.keys(kit.textRoles)) checkRole(content.querySelector(`[data-text-role="${key}"]`), key)
+    for (const field of content.querySelectorAll('.role-row code, .reading-guide code')) {
+      const bounds = field.getBoundingClientRect()
+      const row = field.closest('.role-row, .reading-guide').getBoundingClientRect()
+      if (bounds.right > row.right + 1 || field.scrollWidth > field.clientWidth + 1 || field.getClientRects().length > 1) report(`角色字段折断 ${field.textContent}`)
+    }
+    const sample = content.querySelector('.reading-example')
+    if (sample && getComputedStyle(sample).backgroundImage !== 'none') report('主次文字示例不应自带渐变')
+  }
+
+  function inspectSurfaces(content, dark, report) {
+    const surfaces = content.querySelectorAll('.g-card, .reading-card *, .code-block, .code-pre, .material-shadow, .download-hero-side, .resource-table-wrap, .lab-code-preview, .field-help, .download-stats > div, .demo-tooltip-content')
+    for (const node of surfaces) {
+      if (!node.getClientRects().length) continue
+      const value = getComputedStyle(node).backgroundColor
+      const channels = value.match(/[\d.]+/g)?.map(Number)
+      if (!value.startsWith('rgb') || !channels || channels[3] < .5) continue
+      const [red, green, blue] = channels
+      const brightness = .2126 * red + .7152 * green + .0722 * blue
+      if (dark ? brightness > 180 : brightness < 80) report(`阅读区底色与配色不符 ${node.className} ${value}`)
+    }
+  }
+
+  function inspectReadingLayers(content, page, colors, report) {
+    const rgb = hex => `rgb(${hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16)).join(', ')})`
+    const reading = {
+      'templates/workbench': '.wb-option-label',
+      'templates/business-table': '.biz-task-name strong',
+      'foundations/type': '.type-article p',
+      'foundations/color': '.mode-card p',
+      'arco': '.lab-form .arco-input',
+    }[page]
+    if (!reading) return
+    const text = content.querySelector(reading)
+    if (!text) return report(`未找到阅读内容 ${reading}`)
+    const style = getComputedStyle(text)
+    if (style.fontSize !== '14px' || style.color !== rgb(colors['text-body'])) report(`${reading} ${style.fontSize} ${style.color}`)
+    if (page === 'templates/business-table' && style.fontWeight !== '500') report('任务标题应为 500 字重')
+    if (page === 'templates/workbench' || page === 'arco') {
+      const field = content.querySelector('.wb-input-panel .arco-textarea-wrapper, .lab-form .arco-input-wrapper')
+      if (!field || getComputedStyle(field).backdropFilter !== 'none') report('玻璃面板内的输入控件重复模糊或缺失')
+    }
+    const solid = text.closest('.arco-table-td, .type-article')
+    if (solid) {
+      const surface = getComputedStyle(solid)
+      if (surface.backgroundColor !== rgb(colors.panel) || surface.backgroundImage !== 'none' || surface.backdropFilter !== 'none') report(`阅读底未使用 Solid ${surface.backgroundColor} ${surface.backdropFilter}`)
+    }
+    if (page === 'foundations/color') {
+      const card = getComputedStyle(text.closest('.mode-card'))
+      const reference = content.ownerDocument.createElement('div')
+      reference.className = 'ag-surface-content'
+      reference.style.position = 'fixed'
+      content.append(reference)
+      const exported = getComputedStyle(reference)
+      for (const field of ['backgroundColor', 'backgroundImage', 'backdropFilter', 'borderTopColor', 'boxShadow']) {
+        if (card[field] !== exported[field]) report(`G2 与导出不一致 ${field} ${card[field]} / ${exported[field]}`)
+      }
+      reference.remove()
+    }
+  }
+
+  async function inspectExamples(doc, page, dark, report) {
+    if (page === 'templates/business-table') {
+      const table = doc.querySelector('.biz-arco-table')
+      const firstTask = () => table.querySelector('.biz-task-name code')?.textContent
+      const initial = firstTask()
+      table.querySelector('tbody input[type="checkbox"]').click()
+      await nextFrame()
+      table.querySelector('.arco-pagination-item-next').click()
+      await nextFrame()
+      if (initial === firstTask() || !table.querySelector('.biz-footer').textContent.includes('已跨页勾选 1 条')) report('跨页选择状态异常')
+      inspectTable(doc, doc.defaultView.innerWidth, report)
+      table.querySelector('.arco-pagination-item-previous').click()
+      await nextFrame()
+      const checkbox = table.querySelector('tbody input[type="checkbox"]')
+      if (firstTask() !== initial || !checkbox.checked) report('返回首页时勾选丢失')
+      if (checkbox.checked) checkbox.click()
+      await nextFrame()
+    }
+    if (page === 'components/table') {
+      const bar = doc.querySelector('.topbar')
+      const preview = doc.querySelector('.demo-panel')
+      if (!bar || !preview) return report('缺少顶栏或表格预览')
+      const view = doc.defaultView
+      const height = doc.documentElement.scrollHeight
+      const initial = bar.getBoundingClientRect()
+      const previewTop = preview.getBoundingClientRect().top + view.scrollY
+      preview.scrollIntoView({ block: 'start', behavior: 'instant' })
+      await nextFrame()
+      await nextFrame()
+      const pinned = bar.getBoundingClientRect()
+      const current = preview.getBoundingClientRect()
+      if (view.scrollY <= 8 || Math.abs(pinned.top) > 1 || !bar.classList.contains('is-scrolled')) report('下滑后顶栏未吸顶或未切换玻璃状态')
+      if (current.top < pinned.bottom - 1) report('预览区被顶栏遮挡')
+      if (pinned.height !== initial.height || height !== doc.documentElement.scrollHeight ||
+          Math.abs(current.top + view.scrollY - previewTop) > 1) report('顶栏吸顶时布局跳动')
+      const offset = view.scrollY
+      const controls = [['.topbar-search', '.palette-esc', '搜索']]
+      if (view.innerWidth < 992) controls.push(['.menu-btn', '.sidebar-close', '导航'])
+      for (const [trigger, close, label] of controls) {
+        const button = bar.querySelector(trigger)
+        button?.click()
+        await nextFrame()
+        const dismiss = doc.querySelector(close)
+        if (!dismiss?.getClientRects().length) return report(`顶栏${label}未打开`)
+        dismiss.click()
+        await nextFrame()
+        if (doc.activeElement !== button || Math.abs(view.scrollY - offset) > 1) report(`关闭${label}后焦点或阅读位置变化`)
+      }
+      const selector = bar.querySelector('.topbar-palette')
+      if (!selector) return report('缺少配色框')
+      selector.click()
+      await nextFrame()
+      await nextFrame()
+      if (Math.abs(view.scrollY - offset) > 1) report('打开配色框后阅读位置变化')
+      const popup = doc.querySelector('.arco-select-dropdown')?.closest('.arco-trigger-popup')
+      function checkAlignment() {
+        const anchor = selector.getBoundingClientRect()
+        const bounds = popup?.getBoundingClientRect()
+        if (!bounds?.width || Math.abs(bounds.top - anchor.bottom - 4) > 1 ||
+            Math.abs(anchor.left - bounds.left) > 1) report('配色菜单未与顶栏选择框保持 4px 间距和左对齐')
+      }
+      checkAlignment()
+      view.scrollTo({ top: 0, behavior: 'instant' })
+      await nextFrame()
+      await nextFrame()
+      checkAlignment()
+      selector.click()
+      const deadline = performance.now() + 1000
+      while (popup?.offsetHeight) {
+        if (performance.now() > deadline) return report('配色菜单关闭超时')
+        await nextFrame()
+      }
+      if (bar.classList.contains('is-scrolled')) report('回顶后未恢复初始玻璃状态')
+    }
+    if (page === 'overview') {
+      const overview = doc.querySelector('.page-container')
+      const choices = overview.querySelectorAll('.stage .arco-radio-button')
+      if (choices.length !== kit.guide.materials.length) return report('总览材质选择不完整')
+      for (const index of [3, 1]) {
+        const { id, name } = kit.guide.materials[index]
+        choices[index].click()
+        await nextFrame()
+        const preview = overview.querySelector('.glass-preview')
+        const workbench = overview.querySelector('a[href*="/templates/workbench"]')
+        if (!preview?.textContent.includes(name) || !workbench?.hash.endsWith(`?material=${id}`)) {
+          report(`总览材质 ${id} 与工作台入口未同步`)
+        }
+      }
+      for (const [id, control] of [['input', '.arco-input'], ['switch', '.arco-switch'], ['button', '.arco-btn']]) {
+        const option = overview.querySelector(`.demo-options input[value="${id}"]`)
+        if (!option) return report(`总览缺少组件体验选项 ${id}`)
+        option.click()
+        await nextFrame()
+        const link = overview.querySelector('.demo-code-link')
+        if (!overview.querySelector(`.demo-body ${control}`) || link?.hash !== `#/components/${id}`) {
+          report(`总览组件 ${id} 与示例代码入口未同步`)
+        }
+      }
+    }
+    if (page === 'arco') {
+      const tabs = doc.querySelectorAll('.lab-gallery .arco-tabs-tab')
+      const mapping = [...tabs].find(tab => tab.textContent.trim() === 'Token 映射')
+      if (!mapping) return report('缺少 Token 映射入口')
+      mapping.click()
+      await nextFrame()
+      await nextFrame()
+      const code = doc.querySelector('.lab-code-preview pre code')
+      if (!code?.getClientRects().length) report('接入代码不可见')
+      else {
+        inspectSurfaces(doc.querySelector('.lab-gallery'), dark, report)
+        if (getComputedStyle(code).fontSize !== '14px') report('接入代码未使用正文字号')
+      }
+    }
+    if (page === 'components/tooltip' && doc.documentElement.dataset.theme === 'aurora') {
+      const trigger = doc.querySelector('.tip-wrap button')
+      if (!trigger) return report('缺少提示触发按钮')
+      trigger.focus({ preventScroll: true })
+      await nextFrame()
+      await nextFrame()
+      const popup = doc.querySelector('.arco-tooltip-content')
+      const arrow = doc.querySelector('.arco-tooltip-popup-arrow')
+      if (!popup?.getClientRects().length || !arrow) report('提示内容或箭头缺失')
+      else {
+        inspectSurfaces(popup.parentElement, dark, report)
+        if (getComputedStyle(popup).backgroundColor !== getComputedStyle(arrow).backgroundColor) report('提示内容与箭头底色不一致')
+      }
+      trigger.blur()
+    }
+  }
+
+  async function inspectResults(theme, palette) {
+    const doc = frame.contentDocument
+    const generate = doc.querySelector('.wb-generate')
+    if (!generate) throw new Error('工作台缺少生成按钮')
+    generate.click()
+    const deadline = performance.now() + 5000
+    while (doc.querySelectorAll('.wb-result-card').length !== 3) {
+      if (performance.now() > deadline) throw new Error(`${theme} ${palette} 未生成三套工作台结果`)
+      await nextFrame()
+    }
+    for (const width of [320, 390, 768, 1280, 1440]) {
+      frame.width = width
+      await nextFrame()
+      await nextFrame()
+      const name = `${theme} ${palette} 工作台生成结果 ${width}`
+      const charts = doc.querySelectorAll('.concept-mini-cards .mini-bars')
+      if (charts.length !== 2) throw new Error(`${name} 缺少心率或睡眠柱图`)
+      for (const chart of charts) {
+        const bounds = chart.getBoundingClientRect()
+        if (!bounds.height || bounds.bottom > chart.closest('.concept').getBoundingClientRect().bottom + 1) {
+          failed++
+          errors.textContent += `${name} · 指标柱图被裁切\n`
+        }
+      }
+      for (const node of doc.querySelectorAll('.wb-result, .concept, .concept-top small, .wb-result-card-foot')) {
+        if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) {
+          failed++
+          errors.textContent += `${name} · 预览溢出 ${node.className || node.textContent}\n`
+        }
+      }
+      checked++
+    }
+  }
+
+  async function inspect(theme, palette, page, width) {
+    const name = `${theme} ${palette} ${page} ${width}`
+    status.textContent = `检查中 · ${checked} · ${name}`
+    const report = issue => {
+      failed++
+      errors.textContent += `${name} · ${issue}\n`
+    }
+    frame.width = width
+    await nextFrame()
+    await nextFrame()
+    const doc = frame.contentDocument
+    await doc.fonts.ready
+    const root = doc.documentElement
+    const content = doc.querySelector('.page-container')
+    const preset = kit.palettes.find(item => item.id === palette)
+    const dark = preset.mode === 'dark'
+    if (!content?.firstElementChild || root.dataset.theme !== theme || doc.body.hasAttribute('arco-theme') !== dark ||
+        doc.body.getAttribute('data-palette') !== (palette.startsWith('aurora-') ? null : palette)) {
+      throw new Error(`${name} 未加载正确皮肤`)
+    }
+    if (root.scrollWidth > root.clientWidth || content.scrollWidth > content.clientWidth + 1) report(`溢出 ${root.scrollWidth}/${content.scrollWidth}`)
+    const colors = { ...kit.tokens, ...(dark ? kit.darkTokens : {}), ...preset.overrides }
+    if (page === 'foundations/type') inspectReading(content, colors, report)
+    if (page === 'templates/business-table') inspectTable(doc, width, report)
+    if (page === 'templates/workbench') {
+      const group = content.querySelector('.wb-material-radio')
+      const spacing = kit.tokens['space-8']
+      if (!group || getComputedStyle(group).gap !== spacing) report('材质选项间距应为 8px')
+      for (const item of content.querySelectorAll('.wb-material-radio .arco-radio-button-content')) {
+        const bounds = item.closest('label').getBoundingClientRect()
+        const top = item.firstElementChild.getBoundingClientRect().top - bounds.top
+        const bottom = bounds.bottom - item.lastElementChild.getBoundingClientRect().bottom
+        if (Math.min(top, bottom) < parseFloat(spacing)) report(`材质选项 ${item.textContent} 上下留白不足 ${top}/${bottom}`)
+      }
+    }
+    for (const label of content.querySelectorAll('.radius-item code, .icon-tile span, .space-row code, .brand-swatch code, .token-chip code, .color-card code')) {
+      if (label.getBoundingClientRect().height > parseFloat(getComputedStyle(label).lineHeight) + 1) report(`名称被拆行 ${label.textContent}`)
+      if (label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 1) report(`名称被截断 ${label.textContent}`)
+    }
+    if (page === 'templates/brand') {
+      const swatches = content.querySelectorAll('.brand-swatch')
+      if (swatches.length !== 6) report('品牌色板应显示六项')
+      const starts = new Set()
+      for (const swatch of swatches) {
+        const label = swatch.querySelector('code').getBoundingClientRect()
+        const bounds = swatch.getBoundingClientRect()
+        starts.add(Math.round(swatch.firstElementChild.getBoundingClientRect().left - bounds.left))
+        if (label.left < bounds.left - 1 || label.right > bounds.right + 1) report(`色名超出所属色块 ${swatch.textContent}`)
+      }
+      if (starts.size > 1) report('色块在各列内起点不齐')
+    }
+    if (theme === 'aurora') inspectReadingLayers(content, page, colors, report)
+    inspectSurfaces(content, dark, report)
+    const topbar = doc.querySelector('.topbar')
+    if (!topbar || topbar.scrollWidth > topbar.clientWidth + 1) report('顶栏溢出或缺失')
+    const sidebar = doc.querySelector('#studio-sidebar')
+    if (!sidebar || sidebar.inert !== (width < 992)) report('侧栏与抽屉断点不匹配')
+    if (sidebar?.querySelectorAll('[aria-current="page"]').length !== 1) report('侧栏应有一个当前导航项')
+    if (page === 'overview') {
+      const routes = Array.from(content.querySelectorAll('a[href]'), link => link.hash.split('?')[0])
+      const variants = content.querySelectorAll('.demo-controls [role="group"]:first-child .arco-radio-button')
+      const variantRows = new Set(Array.from(variants, option => Math.round(option.getBoundingClientRect().top)))
+      if (variantRows.size !== 1) report('总览按钮变体缺失或被拆行')
+      for (const path of ['templates/workbench', 'templates/brand', 'templates/business-table',
+        'foundations/color', 'foundations/material', 'foundations/type', 'foundations/layout', 'foundations/icon-motion']) {
+        if (!routes.includes(`#/${path}`)) report(`总览缺少入口 ${path}`)
+      }
+      const picker = topbar?.querySelector('.topbar-palette')
+      if (!picker?.offsetWidth || picker.getBoundingClientRect().right > root.clientWidth) report('右上角配色不可见')
+      const triggers = sidebar?.querySelectorAll('.arco-menu-collapse-button, .arco-layout-sider-trigger') ?? []
+      if (triggers.length !== Number(width >= 992)) report('侧栏折叠入口数量与屏宽不匹配')
+      const collapsed = width >= 992 && width < 1200
+      const icon = collapsed ? '.arco-icon-menu-unfold' : '.arco-icon-menu-fold'
+      if (triggers[0] && (!triggers[0].querySelector(icon) || triggers[0].tabIndex !== 0)) report('侧栏应使用可键盘聚焦的 Arco Menu 原生折叠图标')
+      if (Boolean(sidebar?.querySelector('.arco-menu-collapsed')) !== collapsed) report('菜单未按 xl 断点收起或恢复')
+      if (sidebar?.querySelector('.arco-select') || topbar?.querySelector('.theme-switch,.topbar-export,[aria-label*="色模式"]')) report('存在重复的全局操作')
+    }
+    for (const selector of pages[page]) {
+      const nodes = content.querySelectorAll(selector)
+      if (!nodes.length) report(`缺少 ${selector}`)
+      for (const node of nodes) {
+        const { fontSize, lineHeight } = getComputedStyle(node)
+        if (fontSize !== '14px' || !Number.isFinite(parseFloat(lineHeight)) || Math.abs(parseFloat(lineHeight) - 22) > .5) {
+          report(`${selector} ${fontSize}/${lineHeight}`)
+          break
+        }
+      }
+    }
+    const geometry = [root.scrollHeight, content.offsetHeight, ...Array.from(content.querySelectorAll('.page-desc,.demo-panel,.component-card-use'), node => node.offsetHeight)]
+    const key = `${page}/${width}`
+    if (!baseline.has(key)) baseline.set(key, geometry)
+    const reference = baseline.get(key)
+    if (geometry.some((size, index) => Math.abs(size - reference[index]) > 1)) report(`布局变化 ${reference.join('/')} → ${geometry.join('/')}`)
+    if (width === 1440 || width === 390) {
+      await inspectExamples(doc, page, dark, report)
+      if (page === 'arco' && width === 390) {
+        doc.querySelector('.lab-gallery .arco-tabs-tab')?.click()
+        await nextFrame()
+      }
+    }
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent.trim()
+      const node = walker.currentNode.parentElement
+      if (!text || !node.getClientRects().length) continue
+      const size = getComputedStyle(node).fontSize
+      if (parseFloat(size) >= kit.typographyPolicy.minimumBodyPx) continue
+      const reason = smallTextReason(node, page, size)
+      const group = `${size} ${node.className || node.parentElement.className + ' ' + node.localName}`
+      if (!reason) report(`未批准的小字 ${group} · ${text.slice(0, 32)}`)
+      if (!samples.has(group)) samples.set(group, `${reason || '待修正'} · ${group} · ${text.slice(0, 32)} · ${page}`)
+    }
+    checked++
+  }
+
+  async function inspectPortableCss() {
+    const sandbox = document.createElement('iframe')
+    sandbox.hidden = true
+    for (const file of [kit.integration.tokensFile, kit.integration.cssFile]) {
+      await new Promise(resolve => {
+        sandbox.onload = resolve
+        sandbox.srcdoc = `<link rel="stylesheet" href="/${file}"><main data-ag-palette="forest-dark"><section><input><button class="ag-btn ag-primary">重置</button></section></main>`
+        if (!sandbox.isConnected) document.body.append(sandbox)
+      })
+      const doc = sandbox.contentDocument
+      const scope = doc.querySelector('section')
+      const field = scope.querySelector('input')
+      field.value = 'keep'
+      for (const preset of kit.palettes) {
+        scope.dataset.agPalette = preset.id
+        const expected = { ...kit.tokens, ...(preset.mode === 'dark' ? kit.darkTokens : {}), ...preset.overrides }
+        const styles = getComputedStyle(scope)
+        const matches = ['text-body', 'action-blue', 'g2-fill', 'panel'].every(key => styles.getPropertyValue(`--ag-${key}`).trim() === expected[key])
+        const button = getComputedStyle(scope.querySelector('button'))
+        const shadow = file === kit.integration.cssFile && preset.mode === 'light'
+        if (!matches || (button.boxShadow !== 'none') !== shadow || field.value !== 'keep' ||
+            getComputedStyle(doc.body).getPropertyValue('--ag-text-body').trim() !== kit.tokens['text-body']) {
+          failed++
+          errors.textContent += `${file} · ${preset.id} 局部配色、投影或表单状态异常\n`
+        }
+        checked++
+      }
+    }
+    const manifest = await fetch('/' + kit.integration.manifestFile).then(response => response.json())
+    for (const palette of kit.palettes) {
+      const file = manifest.palettes[palette.id]
+      await new Promise(resolve => {
+        sandbox.onload = resolve
+        sandbox.srcdoc = `<link rel="stylesheet" href="/${file}"><main class="ag-glass ag-g2"><button class="ag-btn ag-primary">提交</button></main>`
+      })
+      const panel = sandbox.contentDocument.querySelector('main')
+      const styles = getComputedStyle(panel)
+      const expected = { ...kit.tokens, ...(palette.mode === 'dark' ? kit.darkTokens : {}), ...palette.overrides }
+      if (['text-body', 'action-blue', 'g2-fill', 'panel'].some(key => styles.getPropertyValue('--ag-' + key).trim() !== expected[key]) ||
+          getComputedStyle(panel.firstElementChild).fontSize !== '14px' || styles.borderRadius !== expected['g2-radius']) {
+        errors.textContent += `${file} · 单配色样式与套件不一致\n`
+        failed++
+      }
+      checked++
+    }
+    sandbox.remove()
+  }
+
+  async function run() {
+    await inspectPortableCss()
+    const variants = ['aurora-light', 'aurora-dark'].map(id => ['native', id])
+    for (const { id } of kit.palettes) variants.push(['aurora', id])
+    const routes = Object.keys(pages)
+    for (const [theme, palette] of variants) {
+      await new Promise(resolve => {
+        frame.onload = resolve
+        frame.src = `/?theme=${theme}&palette=${palette}#/${routes[0]}`
+      })
+      for (const page of routes) {
+        if (page !== routes[0]) frame.contentWindow.location.hash = `#/${page}`
+        const deadline = performance.now() + 6000
+        while (!frame.contentDocument.querySelector(`main[data-page="/${page}"] .page-container > *`)) {
+          if (performance.now() > deadline) throw new Error(`${page} 页面加载超时`)
+          await nextFrame()
+        }
+        const widths = ['overview', 'templates/brand', 'foundations/icon-motion'].includes(page)
+          ? [320, 390, 767, 768, 991, 992, 1199, 1200, 1440, 1683]
+          : page === 'templates/business-table' ? [320, 390, 768, 992, 1200, 1280, 1366, 1440, 1683] : [320, 390, 768, 1440]
+        for (const width of widths) await inspect(theme, palette, page, width)
+        if (page === 'templates/workbench') await inspectResults(theme, palette)
+      }
+    }
+    status.textContent = `完成 ${checked} 项 · ${failed} 处异常 · 已核对 ${samples.size} 组小字`
+    document.querySelector('#samples').textContent = [...samples.values()].join('\n')
+  }
+
+  run().catch(error => { status.textContent = `检查中断 · ${error.message}` })
+</script>
+</html>
